@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ipon</string>
+    <string name="widget_name">Ipon balance</string>
+    <string name="widget_description">See your balance and add an expense.</string>
+    <string name="widget_label">Total balance</string>
+    <string name="widget_hidden">••••••</string>
+    <string name="widget_add">Add an expense</string>
+</resources>
