@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ipon: app icon options</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Archivo,sans-serif;background:#f0eef8;color:#231942;padding:32px;font-size:16px;line-height:1.4}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:36px 32px;max-width:1280px}
+h2{font-size:24px;margin:16px 0 4px}
+svg{display:block}
+.sq{border-radius:24%}.ci{border-radius:50%}
+.wall{display:flex;gap:18px;align-items:flex-end;padding:18px;border-radius:14px;margin-top:14px;font-size:13px;text-align:center}
+.wall span{display:grid;justify-items:center;gap:6px}
+.l{background:#cfe0ea;color:#14222b}.d{background:#15202b;color:#fff}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<script>
+// Drawn on Android's 108-unit icon canvas. Launchers show about the middle 72 units.
+const rosette=(cx,cy,rx,ry,n,stroke,w,o=1)=>Array.from({length:n},(_,k)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${k*180/n} ${cx} ${cy})" fill="none" stroke="${stroke}" stroke-width="${w}" opacity="${o}"/>`).join('');
+const ICONS=[
+['1','Note stack','The same stacked notes as your Home screen.',()=>`<rect width="108" height="108" fill="#5a35ab"/>
+ <rect x="30" y="33" width="48" height="30" rx="4" fill="#f3962f"/>
+ <rect x="30" y="43" width="48" height="30" rx="4" fill="#2fa56f"/>
+ <rect x="30" y="53" width="48" height="24" rx="4" fill="#fff"/>
+ ${rosette(54,65,9,3.4,6,'#5a35ab',1.3)}`],
+['2','Wallet','A wallet with notes peeking out. Says "money app" right away.',()=>`<rect width="108" height="108" fill="#e4dcfa"/>
+ <rect x="35" y="31" width="38" height="30" rx="3" fill="#f3962f" transform="rotate(-7 54 46)"/>
+ <rect x="37" y="35" width="38" height="28" rx="3" fill="#177a50" transform="rotate(5 56 49)"/>
+ <rect x="28" y="46" width="52" height="33" rx="7" fill="#5a35ab"/>
+ <path d="M80 56H69a6.500 6.500 0 0 0 0 13h11z" fill="#3c1f7e"/><circle cx="70" cy="62.500" r="2.600" fill="#f3962f"/>`],
+['3','Rosette','The swirl pattern printed on banknotes, with a coin in the middle. Most unusual.',()=>`<rect width="108" height="108" fill="#5a35ab"/>
+ ${rosette(54,54,27,11,8,'#fff',1.7)}<circle cx="54" cy="54" r="10.500" fill="#f3962f"/>`],
+['4','Into savings','A note sliding into a coin bank slot. Closest to the meaning of "ipon".',()=>`<rect width="108" height="108" fill="#5a35ab"/>
+ <rect x="26" y="61" width="56" height="11" rx="5.500" fill="#2c1560"/>
+ <path d="M37 34a4 4 0 0 1 4-4h26a4 4 0 0 1 4 4v33H37z" fill="#f3962f"/>
+ ${rosette(54,46,11,4.4,6,'#5a2a00',1.4)}
+ <path d="M26 66.500h56a5.500 5.500 0 0 1-5.500 5.500h-45a5.500 5.500 0 0 1-5.500-5.500z" fill="#8d6bdd"/>`]];
+const svg=(f,s,c)=>`<svg class="${c}" width="${s}" height="${s}" viewBox="18 18 72 72" aria-hidden="true">${f()}</svg>`;
+document.getElementById('m').innerHTML=ICONS.map(([n,t,d,f])=>`<section>${svg(f,200,'sq')}<h2>${n}. ${t}</h2><p>${d}</p>${['l','d'].map(w=>`<div class="wall ${w}"><span>${svg(f,64,'ci')}Ipon</span><span>${svg(f,64,'sq')}Ipon</span><span>${svg(f,32,'ci')}Small</span></div>`).join('')}</section>`).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ipon: three looks for Home</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=Baloo+2:wght@500..800&family=Familjen+Grotesk:wght@400..700&family=Reddit+Sans:wght@400..700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+ul{list-style:none;padding:0}
+body{font-family:"Reddit Sans",sans-serif;background:#d5d8dd;color:#1b1e24;padding:32px}
+.look{margin-bottom:72px}
+.look>h2{font-size:28px;line-height:1.2}
+.look>p{max-width:64ch;margin:6px 0 20px;font-size:17px;line-height:1.45}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+figcaption{font-size:14px;margin-top:10px}
+.device{border:9px solid #15171b;border-radius:40px;overflow:hidden;background:#15171b}
+.phone{width:408px;height:862px}
+.tablet{width:1138px;height:778px;border-radius:30px}
+@media(max-width:480px){body{padding:16px}.phone{width:100%}}
+
+/* Shared skeleton */
+.s{position:relative;height:100%;border-radius:30px;overflow:hidden;container-type:inline-size;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums;font-size:16px;line-height:1.35}
+.app{height:100%;display:flex;flex-direction:column}
+.body{flex:1;overflow:auto;padding:24px 20px 104px;scrollbar-width:none;display:flex;flex-direction:column}
+.body>div{display:contents}
+.body>div>*{flex-shrink:0}
+.sec{order:1}.sec.budgets{order:2}.sec.latest{order:3}
+.nav{display:flex;background:var(--bar);border-top:1px solid var(--line)}
+.nav button{flex:1;min-height:68px;font-size:12.5px;display:grid;place-content:center;justify-items:center;gap:3px;color:var(--soft)}
+.nav .on{color:var(--main);font-weight:700}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.fab{position:absolute;left:calc(50% - 33px);bottom:88px;width:66px;height:66px;display:grid;place-items:center;background:var(--fab);color:var(--onfab);border-radius:var(--fabr);box-shadow:0 6px 16px rgb(0 0 0/.28)}
+.fab svg{width:32px;height:32px;stroke-width:2.6}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+.eye{width:48px;height:48px;display:grid;place-items:center;margin:-6px -10px 0 0}
+.sec{margin-top:30px}
+.sec h3{font:var(--h3);margin-bottom:8px}
+.item{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 0}
+.item+.item{border-top:1px solid var(--line)}
+.item .g{flex:1;min-width:0}
+.item b{font-weight:650}
+.item small,.sub{display:block;font-size:14px;color:var(--soft)}
+.amt{white-space:nowrap;font-weight:650}
+.in{color:var(--good)}
+.late{color:var(--bad)!important;font-weight:650}
+.pay{min-height:48px;padding:0 14px;border-radius:var(--r);background:var(--tint);color:var(--ontint);font-weight:650;white-space:nowrap;font-size:14.5px}
+.bud{padding:8px 0}
+.bud div:first-child{display:flex;justify-content:space-between;gap:12px}
+.track{height:10px;border-radius:9px;background:var(--line);margin:7px 0 5px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--warn)}
+.track .over{background:var(--bad)}
+.flow{display:flex;gap:28px}
+.flow b{display:block;font-size:19px}
+.snack{position:absolute;left:16px;right:16px;bottom:84px;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 8px 6px 18px;display:flex;align-items:center;justify-content:space-between;z-index:3}
+.snack button{min-height:48px;padding:0 14px;font-weight:700;text-decoration:underline}
+@container (min-width:700px){
+  .app{flex-direction:row-reverse}
+  .nav{flex-direction:column;width:96px;justify-content:center;gap:8px;border-top:0;border-right:1px solid var(--line)}
+  .nav button{flex:none}
+  .body{padding:32px 36px 40px;display:grid;grid-template-columns:1.05fr 1fr;gap:0 52px;align-content:start}
+  .body>div{display:block}
+  .fab{bottom:28px;left:auto;right:28px}
+  .snack{left:auto;right:28px;bottom:28px;width:360px}
+  .col2 .sec:first-child{margin-top:0}
+  .col2{padding-bottom:88px}
+}
+
+/* A. Banknotes */
+.A{--bg:#f0eef8;--bar:#fff;--ink:#231942;--soft:#625a7c;--line:#d8d3e8;--main:#5a35ab;--fab:#5a35ab;--onfab:#fff;--fabr:18px;--r:8px;--tint:#5a35ab;--ontint:#fff;--good:#14713f;--bad:#b3203c;--warn:#e88a1a;--h3:700 19px/1.3 Archivo;font-family:Archivo,sans-serif}
+.A.dark{--bg:#19122e;--bar:#221a3b;--ink:#f1edfc;--soft:#b3a9cf;--line:#3a3058;--main:#bda4ff;--fab:#bda4ff;--onfab:#221148;--tint:#bda4ff;--ontint:#221148;--good:#6fd79c;--bad:#ff93a4;--warn:#f5a742}
+.A .total{font-size:38px;font-weight:800;font-stretch:118%;letter-spacing:-.02em;line-height:1.15}
+.A .notes{margin-top:20px}
+.A .note{position:relative;overflow:hidden;height:116px;border-radius:10px;padding:14px 18px;display:flex;justify-content:space-between;font-size:17px;font-weight:650;background:var(--n);color:var(--t);box-shadow:0 -3px 8px rgb(20 8 50/.22)}
+.A .note+.note{margin-top:-62px}
+.A .note span:last-of-type{font-stretch:112%;font-weight:750}
+.A .note svg.w{position:absolute;right:-24px;bottom:-54px;width:220px;height:170px;fill:none;stroke:currentColor;opacity:.34;stroke-width:1}
+.A .note:last-child{height:136px}
+.A .n0{--n:#f3962f;--t:#2f1500}.A .n1{--n:#6a45bd;--t:#fff}.A .n2{--n:#177a50;--t:#fff}.A .n3{--n:#1964ad;--t:#fff}
+.A .flow{margin-top:20px}
+
+/* B. Alkansya */
+.B{--bg:#e3efd3;--bar:#f4f9ec;--ink:#12331f;--soft:#466049;--line:#c3d6b0;--main:#1c6537;--fab:#ffb91f;--onfab:#332200;--fabr:50%;--r:24px;--tint:#1c6537;--ontint:#fff;--good:#1c6537;--bad:#ae2f17;--warn:#e59a00;--card:#f7fbf1;--h3:700 21px/1.3 "Baloo 2";--ring:#3f7d35;font-family:"Reddit Sans",sans-serif}
+.B.dark{--bg:#0e2417;--bar:#143021;--ink:#eaf5df;--soft:#a7c2a6;--line:#2c4b36;--main:#a5dc7c;--tint:#a5dc7c;--ontint:#0e2417;--good:#a5dc7c;--bad:#ff9d85;--warn:#ffb91f;--card:#163525;--ring:#24572f}
+.B .total{font:800 42px/1.1 "Baloo 2"}
+.B .pole{margin-top:18px;height:348px;display:flex;flex-direction:column}
+.B .seg{display:flex;min-height:58px;gap:18px}
+.B .tube{position:relative;width:104px;flex:none;border-radius:9px;background:linear-gradient(90deg,rgb(0 0 0/.2),transparent 28%,rgb(255 255 255/.3) 42%,transparent 62%,rgb(0 0 0/.24)),var(--c);border-bottom:5px solid var(--ring)}
+.B .tube::after{content:"";position:absolute;left:-4px;right:-4px;bottom:-8px;height:9px;border-radius:9px;background:var(--ring)}
+.B .seg:first-child .tube::before{content:"";position:absolute;top:15px;left:27px;width:50px;height:8px;border-radius:5px;background:#0d2614}
+.B .lab{flex:1;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);font-size:17px}
+.B .lab b{font:700 19px "Baloo 2"}
+.B .q0{--c:#cfdc6d}.B .q1{--c:#6fae48}.B .q2{--c:#a3c957}.B .q3{--c:#ffbf33}
+.B .card{background:var(--card);border-radius:24px;padding:10px 18px}
+.B .flow{margin-top:24px}
+.B .flow b{font:700 22px "Baloo 2"}
+
+/* C. Timeline */
+.C{--bg:#fff;--bar:#fff;--ink:#101f43;--soft:#56617c;--line:#dce2ee;--main:#1f4fd8;--fab:#1f4fd8;--onfab:#fff;--fabr:33px;--r:6px;--tint:#e3eafd;--ontint:#163a9f;--good:#0d7052;--bad:#c5301c;--warn:#1f4fd8;--h3:600 19px/1.3 "Familjen Grotesk";font-family:"Familjen Grotesk",sans-serif;font-size:17px}
+.C.dark{--bg:#0c1730;--bar:#0c1730;--ink:#ebf0ff;--soft:#a3b0cf;--line:#26355a;--main:#8fb0ff;--fab:#8fb0ff;--onfab:#0c1730;--tint:#1d2f5e;--ontint:#d0ddff;--good:#69d1ab;--bad:#ff9683;--warn:#8fb0ff}
+.C .total{font-size:34px;font-weight:600;line-height:1.15}
+.C .wal{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin-top:16px}
+.C .wal div{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;border-top:1px solid var(--line);font-size:15px}
+.C .month{margin-top:24px}
+.C .bars{display:flex;align-items:flex-end;gap:3px;height:96px;margin-top:12px}
+.C .bars i{flex:1;background:var(--soft);opacity:.5;min-height:3px;border-radius:2px 2px 0 0}
+.C .bars .today{background:var(--main);opacity:1}
+.C .bars .due{height:10px;border-radius:50%;background:none;border:2.5px solid var(--bad);opacity:1}
+.C .bars .none{opacity:.2}
+.C .ax{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin-top:6px}
+.C .line{position:relative;padding-left:26px}
+.C .line::before{content:"";position:absolute;left:6px;top:14px;bottom:20px;width:2px;background:var(--line)}
+.C .line .item{position:relative;border:0}
+.C .line .item::before{content:"";position:absolute;left:-25px;top:50%;margin-top:-6px;width:12px;height:12px;border-radius:50%;background:var(--soft);box-shadow:0 0 0 4px var(--bg)}
+.C .line .bill::before{background:var(--bg);border:2.5px solid var(--bad)}
+.C .now{position:relative;margin:10px 0 10px -26px;padding:9px 14px 9px 26px;background:var(--main);color:var(--onfab);font-weight:650;border-radius:6px}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<script>
+const P={home:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',bill:'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',chart:'M4 20V10M10 20V4M16 20v-7M21 20H3',more:'M4 12a1 1 0 1 0 2 0 1 1 0 0 0-2 0M11 12a1 1 0 1 0 2 0 1 1 0 0 0-2 0M18 12a1 1 0 1 0 2 0 1 1 0 0 0-2 0',plus:'M12 5v14M5 12h14',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',off:'M4 4l16 16M9.5 5.4A10 10 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3 3.6M6 7.500A17 17 0 0 0 2 12s4 7 10 7a10 10 0 0 0 4.500-1',Food:'M3 11h18a9 9 0 0 1-18 0zM8 7V4M12 7V3M16 7V4',Transport:'M5 4h14v13H5zM5 11h14M8 17v3M16 17v3',Groceries:'M3 4h3l2 11h10l2-8H7M9 20h.01M17 20h.01',Transfer:'M4 8h15l-4-4M20 16H5l4 4',Bills:'M13 2L5 14h6l-1 8 8-12h-6z'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const DAYS=[420,0,1310,165,240,980,75,310,0,2600,190,145,520,85,640,1250,210,95,1760,330,120,1284.75,171];
+const fresh=()=>({hide:false,undo:null,
+ wallets:[['Cash',2450],['Bank',18320.5],['E-wallet',1275],['Savings',32500]],
+ days:DAYS,income:28000,
+ bills:[{n:'Electricity',a:2140,d:21,t:'2 days overdue',late:1},{n:'Internet',a:1699,d:26,t:'Due in 3 days'},{n:'Water',a:380,d:29,t:'Due in 6 days'}],
+ budgets:[['Food',4350,5000],['Shopping',3120,3000]],
+ entries:[['Lunch','Food','Cash',-145,'Today'],['Jeepney','Transport','Cash',-26,'Today'],['Weekly groceries','Groceries','Bank',-1284.75,'Yesterday'],['Bank to Savings','Transfer','Transfer',2000,'Yesterday'],['Coffee','Food','Cash',-120,'21 Dec']]});
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const fmt=(s,v)=>s.hide?'₱ ••••':'₱'+v.toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const total=s=>fmt(s,sum(s.wallets.map(w=>w[1])));
+const eye=s=>`<button class="eye" data-eye aria-label="${s.hide?'Show':'Hide'} amounts">${ic(s.hide?'off':'eye')}</button>`;
+const head=s=>`<div class="top"><div><span class="sub">Total balance</span><div class="total">${total(s)}</div><span class="sub">${fmt(s,s.wallets[3][1])} of this is savings</span></div>${eye(s)}</div>`;
+const flow=s=>`<div class="flow"><div><span class="sub">In this month</span><b class="in">${fmt(s,s.income)}</b></div><div><span class="sub">Out this month</span><b>${fmt(s,sum(s.days))}</b></div></div>`;
+const bill=(s,b)=>`<li class="item bill"><div class="g"><b>${b.n}</b><small>${fmt(s,b.a)}</small><small class="${b.late?'late':''}">${b.t}</small></div><button class="pay" data-pay="${b.n}">Mark as paid</button></li>`;
+const bills=s=>`<section class="sec"><h3>Bills to pay</h3><ul class="card">${s.bills.map(b=>bill(s,b)).join('')||'<li class="item">Nothing due in the next 7 days.</li>'}</ul></section>`;
+const budgets=s=>`<section class="sec budgets"><h3>Budgets to watch</h3><div class="card">${s.budgets.map(([n,u,m])=>`<div class="bud"><div><b>${n}</b><span class="${u>m?'late':''}">${s.hide?'':fmt(s,Math.abs(m-u))+(u>m?' over':' left')}</span></div><div class="track"><i class="${u>m?'over':''}" style="width:${Math.min(100,u/m*100)}%"></i></div><small class="sub">${Math.round(u/m*100)}% of ${fmt(s,m)} used</small></div>`).join('')}</div></section>`;
+const entry=(s,[n,c,w,a,d])=>{const t=c==='Transfer';return `<li class="item">${ic(c)}<div class="g"><b>${n}</b><small>${t?'Transfer':c+', '+w}, ${d.toLowerCase().replace('dec','Dec')}</small></div><span class="amt">${t||s.hide?'':'−'}${fmt(s,Math.abs(a))}</span></li>`};
+const entries=s=>`<section class="sec latest"><h3>Latest</h3><ul class="card">${s.entries.slice(0,5).map(e=>entry(s,e)).join('')}</ul></section>`;
+const wave=()=>`<svg class="w" viewBox="0 0 220 170" aria-hidden="true">${Array.from({length:18},(_,k)=>`<ellipse cx="110" cy="85" rx="100" ry="34" transform="rotate(${k*10} 110 85)"/>`).join('')}</svg>`;
+const V={
+A:s=>`<div>${head(s)}<div class="notes">${s.wallets.map(([n,v],i)=>`<div class="note n${i}">${wave()}<span>${n}</span><span>${fmt(s,v)}</span></div>`).join('')}</div>${flow(s)}${budgets(s)}</div><div class="col2">${bills(s)}${entries(s)}</div>`,
+B:s=>{const T=sum(s.wallets.map(w=>w[1]));return `<div>${head(s)}<div class="pole">${s.wallets.map(([n,v],i)=>`<div class="seg q${i}" style="flex:${Math.max(0,v/T)} 0 0"><div class="tube"></div><div class="lab"><span>${n}</span><b>${fmt(s,v)}</b></div></div>`).join('')}</div>${flow(s)}${budgets(s)}</div><div class="col2">${bills(s)}${entries(s)}</div>`},
+C:s=>{const mx=Math.max(...s.days);const due=s.bills.map(b=>b.d);
+ return `<div>${head(s)}<div class="wal">${s.wallets.map(([n,v])=>`<div><span>${n}</span><b>${fmt(s,v)}</b></div>`).join('')}</div>
+ <div class="month">${flow(s)}<div class="bars" role="img" aria-label="Spending per day in December, with circles on days bills are due">${Array.from({length:31},(_,i)=>i<23?`<i class="${i===22?'today':''}" style="height:${s.days[i]/mx*100}%"></i>`:`<i class="${due.includes(i+1)?'due':'none'}"></i>`).join('')}</div><div class="ax"><span>1 Dec</span><span>Circles are bills due</span><span>31 Dec</span></div></div>${budgets(s)}</div>
+ <div class="col2"><section class="sec"><h3>Coming up</h3><ul class="line">${s.bills.filter(b=>!b.late).reverse().map(b=>bill(s,b)).join('')}<li class="now">Today, 23 December</li>${s.bills.filter(b=>b.late).map(b=>bill(s,b)).join('')}${s.entries.slice(0,5).map(e=>entry(s,e)).join('')}</ul></section></div>`}
+};
+const nav=`<nav class="nav" aria-label="Main">${[['home','Home'],['list','History'],['bill','Bills'],['chart','Reports'],['more','More']].map(([i,n],k)=>`<button class="${k?'':'on'}"${k?'':' aria-current="page"'}>${ic(i)}${n}</button>`).join('')}</nav>`;
+function mount(el,look){
+ let s=fresh();
+ const draw=()=>{const y=el.querySelector('.body')?.scrollTop||0;
+  el.innerHTML=`<div class="app"><div class="body">${V[look](s)}</div>${nav}</div>${s.undo?`<div class="snack" role="status"><span>${s.undo.name} paid</span><button data-undo>Undo</button></div>`:`<button class="fab" aria-label="Add entry">${ic('plus')}</button>`}`;
+  el.querySelector('.body').scrollTop=y};
+ let timer;
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if('eye' in b.dataset)s={...s,hide:!s.hide};
+  else if('undo' in b.dataset)s={...s.undo.prev,hide:s.hide};
+  else if(b.dataset.pay){const x=s.bills.find(q=>q.n===b.dataset.pay);
+   s={...s,undo:{name:x.n,prev:{...s,undo:null}},bills:s.bills.filter(q=>q!==x),wallets:s.wallets.map(w=>w[0]==='Bank'?[w[0],w[1]-x.a]:w),days:s.days.map((d,i)=>i===22?d+x.a:d),entries:[[x.n,'Bills','Bank',-x.a,'Today'],...s.entries]};
+   clearTimeout(timer);timer=setTimeout(()=>{s={...s,undo:null};draw()},6000)}
+  else return;
+  draw()});
+ draw();
+}
+const LOOKS=[['A','Banknotes','Your wallets are a stack of colour-coded notes, like opening a real wallet. Bold and colourful.'],['B','Alkansya','A bamboo coin bank. Each wallet is a section of the pole, and a bigger share of your money makes a taller section. Warm and playful.'],['C','Timeline','Bills ahead, today in the middle, spending behind you. A small chart shows each day of the month. Clean and calm.']];
+document.getElementById('m').innerHTML=LOOKS.map(([k,n,d])=>`<section class="look" id="look-${k}"><h2>${k}. ${n}</h2><p>${d}</p><div class="row">${[['phone','','Phone, light'],['phone','dark','Phone, dark'],['tablet','','Tablet, light'],['tablet','dark','Tablet, dark']].map(([dv,t,c])=>`<figure><div class="device ${dv}"><div class="s ${k} ${t}" data-look="${k}"></div></div><figcaption>${c}</figcaption></figure>`).join('')}</div></section>`).join('');
+document.querySelectorAll('.s').forEach(el=>mount(el,el.dataset.look));
+</script>
+</body>
+</html>

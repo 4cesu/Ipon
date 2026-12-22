@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="432" height="432">
+  <title>Ipon app icon: a wallet with notes peeking out</title>
+  <rect width="108" height="108" fill="#e4dcfa"/>
+  <rect x="35" y="31" width="38" height="30" rx="3" fill="#f3962f" transform="rotate(-7 54 46)"/>
+  <rect x="37" y="35" width="38" height="28" rx="3" fill="#177a50" transform="rotate(5 56 49)"/>
+  <rect x="28" y="46" width="52" height="33" rx="7" fill="#5a35ab"/>
+  <path d="M80 56H69a6.5 6.5 0 0 0 0 13h11z" fill="#3c1f7e"/>
+  <circle cx="70" cy="62.5" r="2.6" fill="#f3962f"/>
+</svg>

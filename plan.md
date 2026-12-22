@@ -3,7 +3,7 @@
 The single source of truth for this app. If code and this file disagree, this file wins.
 To change a decision, edit this file first, then the code.
 
-Status: **features decided 2026-12-23. No app code yet. Next: Phase 1 (mock-ups).**
+Status: **features, look and icon chosen 2026-12-23. Phase 1 done. Next: Phase 2 (project setup).**
 
 ## How to follow this plan
 
@@ -38,11 +38,17 @@ is ever sent.
 | Ease of use | Fast add with undo, home screen widget, search and filters | Chosen |
 | Bills | Reminders before and on the due date, Mark as paid | Chosen |
 | Safety | App lock, password-protected backup, auto-backup, CSV export | Chosen |
+| Look | A, Banknotes (`design/mockups/home-looks.html`) | Chosen |
+| App icon | Wallet with notes peeking out (`design/mockups/icons.html`, option 2) | Chosen |
 | Themes | Light and dark | Chosen |
 | Theme default | Follows the device, can be fixed in Settings | Proposed |
 | Updates | From inside the app | Chosen |
 | Release | APK on GitHub Releases. Not on the Play Store | Chosen |
 | Repo | Public: `4cesu/Ipon` | Chosen |
+| Licence | None. People can view the code but have no general permission to reuse it | Chosen |
+| Audience | Personal project for the user and family | Chosen |
+| Google developer account | Skipped for now. Ask again in Phase 9 | Chosen |
+| Working mode | Build all phases without stopping, push after each one. The user approved publishing `v1.0.0` once everything is finished | Chosen |
 | Receipt photos | Not included | Chosen |
 | Language | English | Proposed |
 | Oldest Android | Android 8.0 (API 26) | Proposed |
@@ -217,7 +223,7 @@ restore, auto-backup, CSV export, updates, about, and **Delete all data** (asks 
 | Part | Choice |
 |---|---|
 | Language and UI | Kotlin, Jetpack Compose, Material 3 |
-| Tablet layouts | Compose Material 3 Adaptive: `NavigationSuiteScaffold`, `ListDetailPaneScaffold` |
+| Tablet layouts | Own layouts that switch at 700 dp wide, as designed in `design/design.md`. No extra library |
 | Database | Room |
 | Settings | DataStore |
 | Bill reminders | AlarmManager `setAndAllowWhileIdle`, plus a restart receiver |
@@ -290,17 +296,18 @@ and Thailand, and Google says they will expand globally in 2027.
 
 Google also has a registration route for open-source apps. It has not been evaluated for Ipon yet.
 
-**Proposed:** free limited account if only friends and family use Ipon. Anyone can download from a
-public repo, so a wider audience needs the full account. Re-check the rules in Phase 9, and test
-in-app updates under them.
+**Skipped for now**, because Ipon is a personal project for the user and family. The free limited
+account would fit that audience. Re-check the rules in Phase 9, and test in-app updates under them.
 
 ## 8. Phases
 
 - [x] **Phase 0: Plan.** Features, folder, plan, README and public repo.
-- [ ] **Phase 1: Mock-ups.** HTML screens for Home, Add, History, Bills, Reports and Settings in
+- [x] **Phase 1: Mock-ups.** HTML screens for Home, Add, History, Bills, Reports and Settings in
       `design/mockups/`. Phone and tablet, light and dark. Offer 3 looks for Home first, then do the rest
       in the chosen one. Record colours, fonts, spacing and icon in `design/design.md`.
-      *Done when:* the user approves the look.
+      The user approved the look and icon, and chose to have the other screens follow it without a
+      separate approval.
+      *Done when:* all six screens exist in the chosen look and `design/design.md` is written.
 - [ ] **Phase 2: Project setup.** Project, themes, adaptive navigation with empty screens, test setup.
       *Done when:* it opens on phone and tablet emulators in light and dark, and tests run.
 - [ ] **Phase 3: Money core.** Database, section 3 rules, first launch, wallets, categories, fast add,
@@ -338,10 +345,8 @@ in-app updates under them.
 
 | When | What |
 |---|---|
-| Phase 1 | Pick a look |
-| Before Phase 2 | Object to any "Proposed" row in section 2 |
+| Before release | Object to any "Proposed" row in section 2 |
 | Phase 9 | Choose the developer account, store the signing key backups, test on real devices, approve the release |
-| Any time | Choose a licence. Without one, people can view the code but have no general permission to reuse it |
 
 ## 11. Sources
 
