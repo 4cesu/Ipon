@@ -44,6 +44,7 @@ import io.github.x4cesu.ipon.ui.components.SwitchRow
 import io.github.x4cesu.ipon.ui.components.colors
 import io.github.x4cesu.ipon.ui.components.edge
 import io.github.x4cesu.ipon.ui.components.longDate
+import io.github.x4cesu.ipon.ui.components.rememberMovable
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
@@ -57,17 +58,16 @@ fun MoreScreen() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = edge).padding(top = 24.dp, bottom = 40.dp)) {
         ScreenTitle("More")
         UpdateCard(Modifier.padding(top = 14.dp))
+        val money = rememberMovable { YourMoney(); Look() }
+        val rest = rememberMovable { Privacy(); YourData(); About() }
         if (LocalWide.current) {
             Row(horizontalArrangement = Arrangement.spacedBy(52.dp)) {
-                Column(Modifier.weight(1.05f)) { YourMoney(); Look() }
-                Column(Modifier.weight(1f)) { Privacy(); YourData(); About() }
+                Column(Modifier.weight(1.05f)) { money() }
+                Column(Modifier.weight(1f)) { rest() }
             }
         } else {
-            YourMoney()
-            Look()
-            Privacy()
-            YourData()
-            About()
+            money()
+            rest()
         }
     }
 }

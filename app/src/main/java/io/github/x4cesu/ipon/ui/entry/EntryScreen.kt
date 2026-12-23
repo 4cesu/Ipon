@@ -61,6 +61,7 @@ import io.github.x4cesu.ipon.ui.components.TextInput
 import io.github.x4cesu.ipon.ui.components.colors
 import io.github.x4cesu.ipon.ui.components.dayText
 import io.github.x4cesu.ipon.ui.components.noteColor
+import io.github.x4cesu.ipon.ui.components.rememberMovable
 import io.github.x4cesu.ipon.ui.components.type
 import java.time.LocalDate
 
@@ -119,7 +120,7 @@ private fun EntryForm(start: Draft, old: Entry?) {
             type.displayMedium.copy(textAlign = TextAlign.Center),
         )
     }
-    val form = @Composable { EntryFields(draft, old, amount) { draft = it } }
+    val form = rememberMovable { EntryFields(draft, old, amount) { draft = it } }
 
     BoxWithConstraints(Modifier.fillMaxSize().imePadding().navigationBarsPadding()) {
         if (LocalWide.current) {

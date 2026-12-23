@@ -35,6 +35,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,6 +55,13 @@ import androidx.compose.ui.unit.sp
 
 /** True from 700 dp, where tablets get a side bar and two columns. */
 val LocalWide = staticCompositionLocalOf { false }
+
+/** Content that keeps open pop-ups and typed text when turning the device moves it to the other layout. */
+@Composable
+fun rememberMovable(content: @Composable () -> Unit): @Composable () -> Unit {
+    val latest by rememberUpdatedState(content)
+    return remember { movableContentOf { latest() } }
+}
 
 /** The room at the edge of every screen. */
 val edge @Composable get() = if (LocalWide.current) 36.dp else 20.dp

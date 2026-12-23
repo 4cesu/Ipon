@@ -3,7 +3,7 @@
 The single source of truth for this app. If code and this file disagree, this file wins.
 To change a decision, edit this file first, then the code.
 
-Status: **`v1.0.0` released 2026-12-23. All phases done. Still open: a check on a real phone and tablet, and the signing key backups.**
+Status: **`v1.0.1` released 2026-12-23 (rotation fix). All phases done. Still open: a check on a real phone and tablet, and the signing key backups.**
 
 ## How to follow this plan
 

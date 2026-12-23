@@ -64,6 +64,7 @@ import io.github.x4cesu.ipon.ui.components.SwitchRow
 import io.github.x4cesu.ipon.ui.components.TextInput
 import io.github.x4cesu.ipon.ui.components.colors
 import io.github.x4cesu.ipon.ui.components.edge
+import io.github.x4cesu.ipon.ui.components.rememberMovable
 import io.github.x4cesu.ipon.ui.components.longDate
 import io.github.x4cesu.ipon.ui.components.rememberText
 import io.github.x4cesu.ipon.ui.components.type
@@ -79,13 +80,15 @@ fun BillsScreen() {
     val app = LocalApp.current
     val data = LocalData.current
     var picked by rememberSaveable { mutableLongStateOf(0) }
-    if (!LocalWide.current) {
-        BillList { app.open(Screen.BILL, it) }
+    val wide = LocalWide.current
+    val list = rememberMovable { BillList { if (wide) picked = it else app.open(Screen.BILL, it) } }
+    if (!wide) {
+        list()
         return
     }
     val shown = data.bills.firstOrNull { it.bill.id == picked } ?: data.bills.firstOrNull()
     Row(Modifier.fillMaxSize(), Arrangement.spacedBy(16.dp)) {
-        Box(Modifier.weight(1.05f)) { BillList { picked = it } }
+        Box(Modifier.weight(1.05f)) { list() }
         Box(Modifier.weight(1f).padding(top = 28.dp, end = edge)) { if (shown != null) DetailPane { BillFacts(shown) } }
     }
 }

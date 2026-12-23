@@ -2,6 +2,7 @@ package io.github.x4cesu.ipon
 
 import android.Manifest
 import android.app.KeyguardManager
+import android.content.res.Configuration
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasClickAction
@@ -24,6 +25,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
@@ -141,6 +143,51 @@ class MainActivityTest {
         rule.activityRule.scenario.recreate()
         tap("Save expense")
         waitForCash(4845_00)
+    }
+
+    /** Turns the device. The activity is rebuilt, unless the manifest says the app handles this itself. */
+    private fun rotate(qualifiers: String, orientation: Int) {
+        rule.runOnUiThread { RuntimeEnvironment.setQualifiers(qualifiers) }
+        rule.waitUntil("the device is turned", 10_000) { rule.activity.resources.configuration.orientation == orientation }
+        rule.waitForIdle()
+    }
+
+    private fun turnSideways() = rotate("w891dp-h411dp-land", Configuration.ORIENTATION_LANDSCAPE)
+    private fun turnUpright() = rotate("w411dp-h891dp-port", Configuration.ORIENTATION_PORTRAIT)
+
+    @Test
+    fun `rotation keeps pop-ups open, also where the layout changes`() {
+        start()
+        tapIcon("Add entry")
+        waitFor("From Cash")
+        tap("From Cash")
+        waitFor("From which wallet?")
+        turnSideways()
+        waitFor("From which wallet?")
+        turnUpright()
+        waitFor("From which wallet?")
+        tap("Cancel")
+        tapIcon("Close")
+        tap("History")
+        tap("Category")
+        waitFor("All categories")
+        turnSideways()
+        waitFor("All categories")
+        tap("Cancel")
+        tap("More")
+        tap("Export to spreadsheet")
+        waitFor("Export to spreadsheet?")
+        turnUpright()
+        waitFor("Export to spreadsheet?")
+    }
+
+    @Test
+    fun `rotation keeps the Undo message`() {
+        start()
+        addExpense()
+        turnSideways()
+        tap("Undo")
+        waitForCash(5000_00)
     }
 
     @Test

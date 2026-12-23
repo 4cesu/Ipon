@@ -48,6 +48,7 @@ import io.github.x4cesu.ipon.ui.bills.PayDialog
 import io.github.x4cesu.ipon.ui.components.IponIcons
 import io.github.x4cesu.ipon.ui.components.LocalWide
 import io.github.x4cesu.ipon.ui.components.colors
+import io.github.x4cesu.ipon.ui.components.rememberMovable
 import io.github.x4cesu.ipon.ui.entry.EntryScreen
 import io.github.x4cesu.ipon.ui.history.EntryDetailPage
 import io.github.x4cesu.ipon.ui.history.HistoryScreen
@@ -93,7 +94,7 @@ fun MainShell() {
             }
         }
     }
-    val content = @Composable { saved.SaveableStateProvider(key) { PageContent(page) } }
+    val content = rememberMovable { saved.SaveableStateProvider(key) { PageContent(page) } }
     if (!page.screen.isTab) {
         // At the top, because forms have their Save button at the bottom.
         MessageHost(atTop = true) { Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(TOP_AND_SIDES))) { content() } }
