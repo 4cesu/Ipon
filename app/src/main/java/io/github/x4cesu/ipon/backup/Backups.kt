@@ -121,8 +121,9 @@ class Backups(
 
     // Automatic backup
 
-    suspend fun setAutoBackup(folder: String?, every: BackupEvery, password: String?) = settings.updateAutoBackup {
-        it.copy(folder = folder, every = every, password = password?.ifEmpty { null }?.let(secrets::lock), lastSavedAt = 0, problem = null)
+    suspend fun setAutoBackup(folder: String?, every: BackupEvery, password: String?, keepPassword: Boolean = false) = settings.updateAutoBackup {
+        val locked = if (keepPassword) it.password else password?.ifEmpty { null }?.let(secrets::lock)
+        it.copy(folder = folder, every = every, password = locked, lastSavedAt = 0, problem = null)
     }
 
     /** Returns the problem to tell the user about, or null when all is well. */

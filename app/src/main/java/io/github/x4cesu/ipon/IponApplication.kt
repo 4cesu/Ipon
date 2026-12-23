@@ -80,7 +80,11 @@ class AppContainer(context: Context) {
 
     /** Runs when the app opens and once a day. */
     suspend fun catchUp() {
-        if (!settings.current().started) return
+        if (!settings.current().started) {
+            // Wallets without settings mean that the settings file was damaged. Starting fresh would erase the wallets.
+            if (ledger.read().wallets.isEmpty()) return
+            settings.update { it.copy(started = true) }
+        }
         guarded("repeating entries") { ledger.addDueRepeats() }
         refresh()
         guarded("automatic backup") { backups.autoBackupIfDue()?.let(notifier::showBackupProblem) }

@@ -38,7 +38,11 @@ class BillReceiver : BroadcastReceiver() {
                 PAY -> {
                     val settings = container.settings.current()
                     // The lock may have been turned on after this notification was shown.
-                    if (settings.appLock) return
+                    if (settings.appLock) {
+                        // Shows the reminder again, now with a button that opens the app.
+                        if (bill.active && bill.nextDue.toString() == due) container.notifier.showBill(bill, settings, container.time.today())
+                        return
+                    }
                     if (container.ledger.payBill(bill.id, LocalDate.parse(due)) != null) container.notifier.showPaid(bill, settings)
                 }
                 SNOOZE -> container.ledger.snoozeBill(bill.id)

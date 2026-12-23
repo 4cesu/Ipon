@@ -305,4 +305,45 @@ class LedgerTest {
         ledger.replaceAll(before)
         assertEquals(before, ledger.read())
     }
+
+    @Test
+    fun `money that returns to an archived wallet brings the wallet back`() = runTest {
+        ledger.save(transfer(5_00))
+        val moved = entries().single().entry
+        val balance = ledger.wallets.first().first { it.wallet.id == savings }.balance
+        ledger.fixBalance(savings, 0)
+        ledger.setWalletArchived(savings, true)
+        assertTrue(ledger.wallets.first().first { it.wallet.id == savings }.wallet.archived)
+
+        ledger.delete(moved.id)
+
+        val back = ledger.wallets.first().first { it.wallet.id == savings }
+        assertEquals(-5_00L, back.balance)
+        assertEquals(false, back.wallet.archived)
+        assertTrue(balance != 0L)
+    }
+
+    @Test
+    fun `saving a form that was opened before pausing keeps the pause`() = runTest {
+        ledger.saveRule(rule(time.today()))
+        val opened = ledger.rules.first().single()
+        ledger.setRulePaused(opened.id, true)
+
+        ledger.saveRule(opened.copy(amount = 7_00))
+
+        assertTrue(ledger.rules.first().single().paused)
+        assertEquals(0, ledger.addDueRepeats())
+    }
+
+    @Test
+    fun `an entry stays editable after travelling west`() = runTest {
+        ledger.save(expense(10_00))
+        val entry = entries().single().entry
+        time.date = time.date.minusDays(1)
+
+        ledger.save(entry.copy(note = "Taxi"))
+
+        assertEquals("Taxi", entries().single().entry.note)
+        fails { ledger.save(entry.copy(date = entry.date.plusDays(1))) }
+    }
 }

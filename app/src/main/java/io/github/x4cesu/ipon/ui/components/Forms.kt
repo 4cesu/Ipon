@@ -41,6 +41,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import io.github.x4cesu.ipon.domain.MoneyFormat
+import java.text.DecimalFormatSymbols
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -84,7 +85,9 @@ fun AmountInput(
 ) = OutlinedTextField(
     value,
     { text ->
-        val clean = text.replace(",", "")
+        // In some countries the comma key is the decimal point. Elsewhere it only groups thousands.
+        val commaIsPoint = DecimalFormatSymbols.getInstance().decimalSeparator == ','
+        val clean = if (commaIsPoint) text.replace(',', '.') else text.replace(",", "")
         val possible = clean.isEmpty() || (allowNegative && clean == "-") || money.parse(clean) != null
         if (possible && (allowNegative || !clean.startsWith("-"))) onChange(clean)
     },

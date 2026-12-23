@@ -21,4 +21,5 @@ private fun safeText(text: String) = if (text.trimStart().firstOrNull() in "=+-@
 
 private operator fun String.contains(char: Char?) = char != null && indexOf(char) >= 0
 
-private fun quoted(text: String) = if (text.any { it in ",\"\r\n" }) "\"" + text.replace("\"", "\"\"") + "\"" else text
+/** Some countries separate columns with a semicolon. */
+private fun quoted(text: String) = if (text.any { it in ",;\t\"\r\n" }) "\"" + text.replace("\"", "\"\"") + "\"" else text

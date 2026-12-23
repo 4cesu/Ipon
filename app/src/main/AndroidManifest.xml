@@ -11,6 +11,7 @@
     <application
         android:name=".IponApplication"
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/no_automatic_copies"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"

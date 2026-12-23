@@ -84,6 +84,14 @@ class BillRemindersTest {
     }
 
     @Test
+    fun `wallets are kept when the settings file is lost`() = runBlocking {
+        container.settings.clear()
+        container.catchUp()
+        assertTrue(container.settings.current().started)
+        assertEquals(1, container.ledger.read().wallets.size)
+    }
+
+    @Test
     fun `the lock screen shows no name or amount`() = runBlocking {
         addBill()
         time.date = due

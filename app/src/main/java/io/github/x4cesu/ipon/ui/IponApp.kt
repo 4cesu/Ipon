@@ -19,6 +19,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -62,6 +63,8 @@ fun IponApp(container: AppContainer, link: MutableStateFlow<Link?>, onDarkChange
             // Nothing is drawn until the settings are known, so a locked app never shows its content.
             val loaded = data ?: return@Surface
             SecureWindow(loaded.settings.appLock)
+            // Keeps a half-filled form while the lock screen is shown.
+            val shell = rememberSaveableStateHolder()
             BoxWithConstraints {
                 CompositionLocalProvider(LocalApp provides app, LocalData provides loaded, LocalWide provides (maxWidth >= WIDE_FROM)) {
                     Messages {
@@ -70,7 +73,7 @@ fun IponApp(container: AppContainer, link: MutableStateFlow<Link?>, onDarkChange
                             !loaded.settings.started -> MessageHost { StartScreen() }
                             else -> {
                                 FollowLinks(link)
-                                MainShell()
+                                shell.SaveableStateProvider("shell") { MainShell() }
                             }
                         }
                     }

@@ -60,8 +60,9 @@ class Ledger(private val database: IponDatabase, private val time: TimeSource) {
     // Entries
 
     suspend fun save(entry: Entry): Undo {
-        val undo = database.withTransaction {
-            check(entry)
+        val undo = transaction {
+            // After travelling west, an entry from today can be dated tomorrow. It must stay editable.
+            check(entry, dateIsNew = entry.id == 0L || dao.entry(entry.id)?.date != entry.date)
             if (entry.id == 0L) {
                 val id = dao.insert(entry.copy(createdAt = time.now().toEpochMilli()))
                 Undo("${entry.type.label} saved") { delete(id) }
@@ -77,8 +78,8 @@ class Ledger(private val database: IponDatabase, private val time: TimeSource) {
 
     /** Also makes the bill unpaid again when the entry was a bill payment. */
     suspend fun delete(id: Long): Undo? {
-        val undo = database.withTransaction {
-            val entry = dao.entry(id) ?: return@withTransaction null
+        val undo = transaction {
+            val entry = dao.entry(id) ?: return@transaction null
             val payment = dao.paymentFor(id)
             val bill = payment?.let { dao.bill(it.billId) }
             dao.deleteEntry(id)
@@ -98,9 +99,9 @@ class Ledger(private val database: IponDatabase, private val time: TimeSource) {
         return undo
     }
 
-    private suspend fun check(entry: Entry) {
+    private suspend fun check(entry: Entry, dateIsNew: Boolean = true) {
         checkMove(entry.type, entry.amount, entry.walletId, entry.toWalletId, entry.categoryId)
-        if (entry.date > time.today()) throw LedgerException("Pick today or an earlier date. Use Bills for something you still have to pay.")
+        if (dateIsNew && entry.date > time.today()) throw LedgerException("Pick today or an earlier date. Use Bills for something you still have to pay.")
     }
 
     private suspend fun checkMove(type: EntryType, amount: Long, walletId: Long, toWalletId: Long?, categoryId: Long?) {
@@ -218,9 +219,9 @@ class Ledger(private val database: IponDatabase, private val time: TimeSource) {
      * so a double tap pays only once.
      */
     suspend fun payBill(id: Long, due: LocalDate, amount: Long? = null, walletId: Long? = null): Undo? {
-        val undo = database.withTransaction {
+        val undo = transaction {
             val bill = dao.bill(id)
-            if (bill == null || !bill.active || bill.nextDue != due) return@withTransaction null
+            if (bill == null || !bill.active || bill.nextDue != due) return@transaction null
             val entry = Entry(
                 type = EntryType.EXPENSE,
                 amount = amount ?: bill.amount ?: throw LedgerException("Type how much you paid."),
@@ -266,7 +267,9 @@ class Ledger(private val database: IponDatabase, private val time: TimeSource) {
     suspend fun saveRule(rule: RepeatingRule) = change {
         checkMove(rule.type, rule.amount, rule.walletId, rule.toWalletId, rule.categoryId)
         if (rule.endDate != null && rule.endDate < rule.startDate) throw LedgerException("The end date is before the first date.")
-        dao.upsert(rule.copy(note = rule.note.trim(), nextDate = nextFor(rule)))
+        // Pausing is saved on its own, so an open form may not know about it.
+        val paused = dao.rule(rule.id)?.paused ?: rule.paused
+        dao.upsert(rule.copy(note = rule.note.trim(), nextDate = nextFor(rule), paused = paused))
         Unit
     }
 
@@ -285,7 +288,7 @@ class Ledger(private val database: IponDatabase, private val time: TimeSource) {
     /** Adds everything planned up to today, including dates missed while the phone was off. */
     suspend fun addDueRepeats(): Int {
         val today = time.today()
-        return database.withTransaction {
+        return transaction {
             dao.dueRules(today).sumOf { rule -> addDueRepeats(rule, today) }
         }
     }
@@ -351,10 +354,17 @@ class Ledger(private val database: IponDatabase, private val time: TimeSource) {
     }
 
     private suspend fun <T> change(block: suspend () -> T): T {
-        val result = database.withTransaction { block() }
+        val result = transaction(block)
         onChanged()
         return result
     }
+
+    private suspend fun <T> transaction(block: suspend () -> T): T = database.withTransaction { block().also { bringBackUsedWallets() } }
+
+    /** Editing old entries or bills can put money back into an archived wallet, where nobody would see it. */
+    private suspend fun bringBackUsedWallets() = balances()
+        .filter { it.wallet.archived && (it.balance != 0L || dao.plansUsingWallet(it.wallet.id) > 0) }
+        .forEach { dao.upsert(it.wallet.copy(archived = false)) }
 }
 
 private val STARTER_CATEGORIES = listOf(

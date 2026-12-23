@@ -1,5 +1,6 @@
 package io.github.x4cesu.ipon.ui
 
+import android.os.SystemClock
 import android.util.Log
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -8,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.x4cesu.ipon.AppContainer
 import io.github.x4cesu.ipon.backup.BackupException
+import io.github.x4cesu.ipon.data.Bill
 import io.github.x4cesu.ipon.data.BillDetails
 import io.github.x4cesu.ipon.data.BudgetUse
 import io.github.x4cesu.ipon.data.Category
@@ -190,6 +192,16 @@ class AppViewModel(val container: AppContainer, private val saved: SavedStateHan
         }
     }
 
+    private var lastPaidAt = -PAY_PAUSE_MILLIS
+
+    /** After a payment the button already shows the next due date, so a slow double tap would pay that too. */
+    fun pay(bill: Bill, onPaid: () -> Unit) {
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastPaidAt < PAY_PAUSE_MILLIS) return
+        lastPaidAt = now
+        act(onPaid) { ledger.payBill(bill.id, bill.nextDue) }
+    }
+
     /** For changes that need no undo. */
     fun change(onDone: () -> Unit = {}, block: suspend () -> Unit) = act(onDone) {
         block()
@@ -204,6 +216,7 @@ class AppViewModel(val container: AppContainer, private val saved: SavedStateHan
 
     private companion object {
         const val PAGES = "pages"
+        const val PAY_PAUSE_MILLIS = 1_500L
     }
 }
 

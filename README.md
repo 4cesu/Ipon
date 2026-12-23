@@ -2,10 +2,9 @@
 
 A private, offline finance tracker for Android phones and tablets. *Ipon* is Filipino for savings.
 
-> **Status: planning.** The features are decided and the app is not built yet. There is nothing to
-> download for now. Progress is tracked in [plan.md](plan.md).
+**[Download the latest version](https://github.com/4cesu/Ipon/releases/latest)**
 
-## Planned for version 1
+## What it does
 
 **Track your money**
 - Separate wallets such as Cash, Bank and Savings
@@ -28,15 +27,30 @@ A private, offline finance tracker for Android phones and tablets. *Ipon* is Fil
 - Backup file for switching devices, with optional password protection
 - Automatic backups to a folder you choose, and CSV export for spreadsheets
 
-The app will use the internet only to check GitHub for new versions and download them.
+The app uses the internet only to check GitHub for new versions and download them.
 
 ## Install and update
 
-Releases will be published on the [Releases page](https://github.com/4cesu/Ipon/releases). After the
-first install, new versions can be installed from inside the app.
+1. On your Android phone or tablet, open the [latest release](https://github.com/4cesu/Ipon/releases/latest)
+   and download the `.apk` file.
+2. Open it. Android asks you to allow installing from your browser, because Ipon is not on the Play Store.
+3. Later versions install from inside the app: tap **Update** when Ipon says one is ready.
 
-Requires Android 8.0 or newer (planned).
+Requires Android 8.0 or newer.
+
+## Switch to a new device
+
+On the old device: **More**, **Back up now**. Move the file to the new device, install Ipon there and
+choose **Restore a backup**. A forgotten backup password cannot be recovered.
 
 ## Built with
 
 Kotlin, Jetpack Compose, Material 3 and Room. See [plan.md](plan.md) for the full design.
+
+## Build it yourself
+
+Needs JDK 21 and the Android SDK.
+
+```
+./gradlew testDebugUnitTest assembleDebug
+```

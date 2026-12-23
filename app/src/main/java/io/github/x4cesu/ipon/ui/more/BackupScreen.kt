@@ -50,14 +50,17 @@ private fun dateOf(millis: Long) = longDate(Instant.ofEpochMilli(millis).atZone(
 
 /** Two equal fields, or both empty for no password. */
 @Composable
-private fun NewPassword(password: String, again: String, onPassword: (String) -> Unit, onAgain: (String) -> Unit) {
+private fun NewPassword(
+    password: String, again: String, onPassword: (String) -> Unit, onAgain: (String) -> Unit,
+    whenEmpty: String = "Without a password, anyone who gets the file can read it.",
+) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         PasswordInput("Password (recommended)", password, onChange = onPassword)
         if (password.isNotEmpty()) {
             PasswordInput("Same password again", again, onChange = onAgain)
             Hint(if (again.isNotEmpty() && again != password) "The passwords are different." else NO_RECOVERY, color = if (again.isNotEmpty() && again != password) colors.bad else colors.soft)
         } else {
-            Hint("Without a password, anyone who gets the file can read it.")
+            Hint(whenEmpty)
         }
     }
 }
@@ -70,9 +73,13 @@ fun BackupPage() {
     // Not saved anywhere, so a rotation clears it.
     var password by remember { mutableStateOf("") }
     var again by remember { mutableStateOf("") }
+    var wantsPassword by rememberSaveable { mutableStateOf(false) }
     val ready = password == again || password.isEmpty()
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(FILE_TYPE)) { target ->
-        if (target != null) app.change(onDone = { app.back(); app.say("Backup saved") }) { backups.save(target, password) }
+        if (target != null && wantsPassword && password.isEmpty()) {
+            // The screen was rebuilt while choosing the folder. Never save a readable file instead.
+            app.say("Not saved, because the password was cleared. Type it again.")
+        } else if (target != null) app.change(onDone = { app.back(); app.say("Backup saved") }) { backups.save(target, password) }
     }
     fun share() = app.change {
         val file = backups.fileToShare(password)
@@ -86,7 +93,10 @@ fun BackupPage() {
             Modifier.padding(top = 8.dp, bottom = 20.dp),
         )
         NewPassword(password, again, { password = it }, { again = it })
-        MainButton("Save file", Modifier.fillMaxWidth().padding(top = 28.dp), ready) { save.launch(backups.fileName("ipon")) }
+        MainButton("Save file", Modifier.fillMaxWidth().padding(top = 28.dp), ready) {
+            wantsPassword = password.isNotEmpty()
+            save.launch(backups.fileName("ipon"))
+        }
         QuietButton("Share to another app", Modifier.fillMaxWidth().padding(top = 10.dp), enabled = ready) { share() }
     }
 }
@@ -181,6 +191,7 @@ fun AutoBackupPage() {
     val container = app.container
     val context = LocalContext.current
     val saved by container.settings.autoBackup.collectAsStateWithLifecycle(AutoBackupSettings())
+    val hasPassword = saved.password != null
     var folder by rememberSaveable { mutableStateOf<String?>(null) }
     var every by rememberSaveable(saved.every) { mutableStateOf(saved.every) }
     var password by remember { mutableStateOf("") }
@@ -190,7 +201,7 @@ fun AutoBackupPage() {
     fun turnOn(target: String) = app.change(onDone = { app.back(); app.say("Automatic backup is on") }) {
         val access = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
         context.contentResolver.takePersistableUriPermission(Uri.parse(target), access)
-        container.backups.setAutoBackup(target, every, password)
+        container.backups.setAutoBackup(target, every, password, keepPassword = hasPassword && password.isEmpty())
         container.backups.autoBackupIfDue()?.let { throw BackupException(it) }
     }
     SubPage("Automatic backup", app::back) {
@@ -200,7 +211,7 @@ fun AutoBackupPage() {
         )
         if (saved.folder != null) {
             FactRow("Now", autoText(saved))
-            FactRow("Password", if (saved.password == null) "None" else "Set")
+            FactRow("Password", if (hasPassword) "Set" else "None")
             saved.problem?.let { Hint(it, color = colors.bad) }
             QuietButton("Turn off", Modifier.padding(top = 8.dp)) {
                 app.change(onDone = { app.say("Automatic backup is off") }) { container.backups.setAutoBackup(null, every, null) }
@@ -209,7 +220,11 @@ fun AutoBackupPage() {
         Section(if (saved.folder == null) "Turn on" else "Change") {
             Segments(BackupEvery.entries, every, { it.label }) { every = it }
             LinkRow("Folder", folder?.let(::folderName) ?: "Not chosen yet") { pick.launch(null) }
-            NewPassword(password, again, { password = it }, { again = it })
+            if (hasPassword) {
+                NewPassword(password, again, { password = it }, { again = it }, "Leave empty to keep the current password. To remove it, turn automatic backup off first.")
+            } else {
+                NewPassword(password, again, { password = it }, { again = it })
+            }
             val target = folder
             MainButton("Save", Modifier.fillMaxWidth().padding(top = 28.dp), target != null && (password.isEmpty() || password == again)) {
                 if (target != null) turnOn(target)

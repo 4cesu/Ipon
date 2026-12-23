@@ -143,7 +143,7 @@ fun BillRow(details: BillDetails, onClick: () -> Unit) {
 private fun PayButton(bill: Bill, onPaid: () -> Unit = {}) {
     val app = LocalApp.current
     MainButton("Mark as paid") {
-        if (bill.amount == null) app.payRequest.value = bill.id else app.act(onPaid) { app.ledger.payBill(bill.id, bill.nextDue) }
+        if (bill.amount == null) app.payRequest.value = bill.id else app.pay(bill, onPaid)
     }
 }
 

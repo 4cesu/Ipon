@@ -156,6 +156,32 @@ class BackupTest {
     }
 
     @Test
+    fun `a saved file and a shared file can both be opened again`() = runBlocking {
+        val file = temp.newFile("mine.ipon")
+        backups.save(Uri.fromFile(file), "pw")
+        assertEquals(ledger.read(), backups.open(backups.readFile(Uri.fromFile(file)), "pw").data)
+
+        val shared = backups.fileToShare("pw")
+        assertEquals(ledger.read(), backups.open(shared.readBytes(), "pw").data)
+        backups.deletePrivateCopies()
+        assertTrue(!shared.exists() && !backups.hasSafetyCopy())
+    }
+
+    @Test
+    fun `spreadsheet export writes every entry`() = runBlocking {
+        val file = temp.newFile("mine.csv")
+        backups.saveCsv(Uri.fromFile(file))
+        assertEquals(ledger.read().entries.size + 1, file.readText().trim().lines().size)
+    }
+
+    @Test
+    fun `a missing file or folder gives a clear message`() = runBlocking {
+        val missing = Uri.fromFile(File(temp.root, "gone/mine.ipon"))
+        assertTrue(runCatching { backups.readFile(missing) }.exceptionOrNull() is BackupException)
+        assertTrue(runCatching { backups.save(missing, null) }.exceptionOrNull() is BackupException)
+    }
+
+    @Test
     fun `automatic backup saves when due, keeps 5 and never touches other files`() = runBlocking {
         val folder = temp.newFolder("backups")
         val mine = File(folder, "Ipon-2020-01-01.ipon").apply { writeText("mine") }
@@ -196,5 +222,15 @@ class BackupTest {
         assertEquals("2026-12-23,Expense,-1234.50,Cash,,Food,\"a \"\"b\"\", c\"", lines[2])
         assertEquals("2026-12-23,Income,1234.50,Cash,,Food,' @x", lines[3])
         assertFalse(lines[4].isNotEmpty())
+    }
+
+    @Test
+    fun `changing automatic backup can keep the saved password`() = runBlocking {
+        val folder = temp.newFolder("kept")
+        val uri = Uri.fromFile(folder).toString()
+        backups.setAutoBackup(uri, BackupEvery.WEEK, "pw")
+        backups.setAutoBackup(uri, BackupEvery.DAY, "", keepPassword = true)
+        assertNull(backups.autoBackupIfDue())
+        assertTrue(isEncrypted(folder.listFiles().orEmpty().single().readBytes()))
     }
 }

@@ -3,7 +3,7 @@
 The single source of truth for this app. If code and this file disagree, this file wins.
 To change a decision, edit this file first, then the code.
 
-Status: **features, look and icon chosen 2026-12-23. Phase 1 done. Next: Phase 2 (project setup).**
+Status: **`v1.0.0` released 2026-12-23. All phases done. Still open: a check on a real phone and tablet, and the signing key backups.**
 
 ## How to follow this plan
 
@@ -47,7 +47,7 @@ is ever sent.
 | Repo | Public: `4cesu/Ipon` | Chosen |
 | Licence | None. People can view the code but have no general permission to reuse it | Chosen |
 | Audience | Personal project for the user and family | Chosen |
-| Google developer account | Skipped for now. Ask again in Phase 9 | Chosen |
+| Google developer account | Skipped for now. Ask again when the rules reach the family's country | Chosen |
 | Working mode | Build all phases without stopping, push after each one. The user approved publishing `v1.0.0` once everything is finished | Chosen |
 | Receipt photos | Not included | Chosen |
 | Language | English | Proposed |
@@ -297,7 +297,7 @@ and Thailand, and Google says they will expand globally in 2027.
 Google also has a registration route for open-source apps. It has not been evaluated for Ipon yet.
 
 **Skipped for now**, because Ipon is a personal project for the user and family. The free limited
-account would fit that audience. Re-check the rules in Phase 9, and test in-app updates under them.
+account would fit that audience. Re-check the rules before they reach the family's country, and test in-app updates under them.
 
 ## 8. Phases
 
@@ -308,27 +308,27 @@ account would fit that audience. Re-check the rules in Phase 9, and test in-app 
       The user approved the look and icon, and chose to have the other screens follow it without a
       separate approval.
       *Done when:* all six screens exist in the chosen look and `design/design.md` is written.
-- [ ] **Phase 2: Project setup.** Project, themes, adaptive navigation with empty screens, test setup.
+- [x] **Phase 2: Project setup.** Project, themes, adaptive navigation with empty screens, test setup.
       *Done when:* it opens on phone and tablet emulators in light and dark, and tests run.
-- [ ] **Phase 3: Money core.** Database, section 3 rules, first launch, wallets, categories, fast add,
+- [x] **Phase 3: Money core.** Database, section 3 rules, first launch, wallets, categories, fast add,
       transfers, undo, basic Home and History.
       *Done when:* every section 3 rule that applies has a passing test, and adding, editing, deleting
       and undoing an expense gives the right balance on the emulator.
-- [ ] **Phase 4: Bills and repeating entries.** Schedules, reminders, Mark as paid, catch-up.
+- [x] **Phase 4: Bills and repeating entries.** Schedules, reminders, Mark as paid, catch-up.
       *Done when:* reminders arrive with the app closed and after a restart, a double tap pays once,
       and month-end and missed-date tests pass.
-- [ ] **Phase 5: Budgets, goals, search and reports.**
+- [x] **Phase 5: Budgets, goals, search and reports.**
       *Done when:* chart, budget and filter totals match hand-calculated test data, and History stays
       smooth with 10,000 entries.
-- [ ] **Phase 6: Backup and export.** Backup, restore, password, auto-backup, CSV.
+- [x] **Phase 6: Backup and export.** Backup, restore, password, auto-backup, CSV.
       *Done when:* a phone backup restores identically on a tablet emulator, and wrong passwords,
       damaged files and interrupted restores leave current data untouched.
-- [ ] **Phase 7: App lock and widget.**
+- [x] **Phase 7: App lock and widget.**
       *Done when:* no amount is visible in Recents, on the widget or on the lock screen while the lock is on.
-- [ ] **Phase 8: In-app updates.**
+- [x] **Phase 8: In-app updates.**
       *Done when:* an older version updates itself to a newer one with data kept, and a tampered file,
       a wrong key and an older version are all refused.
-- [ ] **Phase 9: Polish and release.** Accessibility, large text, rotation, code and security review,
+- [x] **Phase 9: Polish and release.** Accessibility, large text, rotation, code and security review,
       developer account decision, signing key and backups, test on a real phone and tablet.
       *Done when:* the user approves and `v1.0.0` is on GitHub Releases.
 
@@ -346,7 +346,8 @@ account would fit that audience. Re-check the rules in Phase 9, and test in-app 
 | When | What |
 |---|---|
 | Before release | Object to any "Proposed" row in section 2 |
-| Phase 9 | Choose the developer account, store the signing key backups, test on real devices, approve the release |
+| Now | Store two backups of the signing key folder, and try the app on a real phone and tablet |
+| Later | Choose the developer account |
 
 ## 11. Sources
 

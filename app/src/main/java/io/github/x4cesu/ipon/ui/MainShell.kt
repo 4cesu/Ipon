@@ -30,6 +30,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -82,13 +83,24 @@ fun MainShell() {
     BackHandler(pages.size > 1, app::back)
     PayRequest()
 
-    val content = @Composable { saved.SaveableStateProvider("${pages.size}/${pages.last()}") { PageContent(page) } }
+    val key = "${pages.size}/${pages.last()}"
+    // A closed form must open empty next time. Rotation and the lock screen keep it, because its page is still open.
     if (!page.screen.isTab) {
-        MessageHost { Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(TOP_AND_SIDES))) { content() } }
+        DisposableEffect(key) {
+            onDispose {
+                val open = app.pages.value
+                if (open.indices.none { "${it + 1}/${open[it]}" == key }) saved.removeState(key)
+            }
+        }
+    }
+    val content = @Composable { saved.SaveableStateProvider(key) { PageContent(page) } }
+    if (!page.screen.isTab) {
+        // At the top, because forms have their Save button at the bottom.
+        MessageHost(atTop = true) { Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(TOP_AND_SIDES))) { content() } }
     } else if (LocalWide.current) {
         Row(Modifier.fillMaxSize()) {
             SideBar(page.screen, app::open)
-            MessageHost(Modifier.weight(1f)) {
+            MessageHost(Modifier.weight(1f), aboveAddButton = page.screen.hasAdd) {
                 Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.End))) {
                     content()
                     if (page.screen.hasAdd) AddButton(Modifier.align(Alignment.BottomEnd).padding(28.dp)) { app.open(Screen.ENTRY_FORM) }
@@ -97,7 +109,7 @@ fun MainShell() {
         }
     } else {
         Column(Modifier.fillMaxSize()) {
-            MessageHost(Modifier.weight(1f)) {
+            MessageHost(Modifier.weight(1f), aboveAddButton = page.screen.hasAdd) {
                 Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(TOP_AND_SIDES))) {
                     content()
                     if (page.screen.hasAdd) AddButton(Modifier.align(Alignment.BottomCenter).padding(20.dp)) { app.open(Screen.ENTRY_FORM) }
@@ -183,13 +195,19 @@ fun Messages(content: @Composable () -> Unit) {
 
 /** Shows results and offers Undo above whatever is on screen. */
 @Composable
-fun MessageHost(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun MessageHost(modifier: Modifier = Modifier, atTop: Boolean = false, aboveAddButton: Boolean = false, content: @Composable () -> Unit) {
+    val place = when {
+        atTop -> Alignment.TopCenter
+        LocalWide.current -> Alignment.BottomEnd
+        else -> Alignment.BottomCenter
+    }
     Box(modifier.fillMaxSize()) {
         content()
         SnackbarHost(
             LocalSnackbars.current,
-            Modifier.align(if (LocalWide.current) Alignment.BottomEnd else Alignment.BottomCenter).imePadding()
-                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).padding(8.dp).widthIn(max = 420.dp),
+            Modifier.align(place).then(if (atTop) Modifier else Modifier.imePadding())
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(if (atTop) TOP_AND_SIDES else WindowInsetsSides.Horizontal)).padding(8.dp)
+                .padding(bottom = if (aboveAddButton) 88.dp else 0.dp).widthIn(max = 420.dp),
         )
     }
 }
