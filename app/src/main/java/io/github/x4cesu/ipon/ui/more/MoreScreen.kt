@@ -57,7 +57,6 @@ fun clockText(time: LocalTime): String = DateTimeFormatter.ofLocalizedTime(Forma
 fun MoreScreen() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = edge).padding(top = 24.dp, bottom = 40.dp)) {
         ScreenTitle("More")
-        UpdateCard(Modifier.padding(top = 14.dp))
         val money = rememberMovable { YourMoney(); Look() }
         val rest = rememberMovable { Privacy(); YourData(); About() }
         if (LocalWide.current) {

@@ -54,6 +54,7 @@ class UpdaterTest {
     private var tag = "v0.2.0"
     private var served = apk
     private var hold: CountDownLatch? = null
+    private var holdCheck: CountDownLatch? = null
     private var problem: String? = null
     private var installed: File? = null
 
@@ -83,7 +84,7 @@ class UpdaterTest {
         while (request.readLine().isNotEmpty()) Unit
         val output = socket.getOutputStream()
         if (path == "/latest") {
-            checks.incrementAndGet()
+            if (checks.incrementAndGet() == 1) holdCheck?.await(10, TimeUnit.SECONDS)
             output.write("HTTP/1.1 $status Test\r\nConnection: close\r\n\r\n${json()}".toByteArray())
             return
         }
@@ -95,7 +96,7 @@ class UpdaterTest {
     }
 
     private var stores = 0
-    private fun newUpdater(url: String) = Updater(
+    private fun newUpdater(url: String, minCheckingMillis: Long = 0) = Updater(
         UpdateClient(url, allowHttp = true),
         object : ApkInstaller {
             override fun problemWith(apk: File) = problem
@@ -107,12 +108,13 @@ class UpdaterTest {
             override fun now() = now
             override fun zone() = ZoneOffset.UTC
         },
-        scope,
+        scope, minCheckingMillis,
     )
 
     @After
     fun tearDown() {
         hold?.countDown()
+        holdCheck?.countDown()
         server.close()
         threads.shutdownNow()
         scope.cancel()
@@ -142,6 +144,29 @@ class UpdaterTest {
             await<UpdateState.UpToDate>()
             delay(50)
         }
+    }
+
+    @Test
+    fun `a check stays visible long enough to notice and says when it finished`() = runBlocking {
+        updater = newUpdater("$base/latest", minCheckingMillis = 600)
+        tag = "v0.1.0"
+        updater.check()
+        assertEquals(UpdateState.Checking, updater.state.value)
+        delay(300)
+        assertEquals(UpdateState.Checking, updater.state.value)
+        assertEquals(now, await<UpdateState.UpToDate>().at)
+    }
+
+    @Test
+    fun `asking while the quiet check is stuck starts a new check`() = runBlocking {
+        holdCheck = CountDownLatch(1)
+        tag = "v0.1.0"
+        updater.checkIfDue()
+        withTimeout(5_000) { while (checks.get() < 1) delay(10) }
+
+        updater.check()
+        await<UpdateState.UpToDate>()
+        assertEquals(2, checks.get())
     }
 
     @Test

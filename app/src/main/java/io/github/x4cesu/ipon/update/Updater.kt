@@ -14,6 +14,7 @@ import java.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,7 +24,7 @@ import kotlinx.coroutines.launch
 sealed interface UpdateState {
     data object Idle : UpdateState
     data object Checking : UpdateState
-    data object UpToDate : UpdateState
+    data class UpToDate(val at: Instant) : UpdateState
     data class CheckFailed(val message: String) : UpdateState
 
     /** [problem] says why the last try did not work. */
@@ -32,6 +33,7 @@ sealed interface UpdateState {
     data class Installing(val release: Release) : UpdateState
 
     val hasRelease get() = this is Available || this is Downloading || this is Installing
+    val isBusy get() = this == Checking || this is Downloading || this is Installing
 }
 
 /** Finds, checks and installs new versions. Never forces one, and stays quiet if GitHub is unreachable. */
@@ -43,6 +45,8 @@ class Updater(
     private val store: DataStore<Preferences>,
     private val time: TimeSource,
     private val scope: CoroutineScope,
+    /** GitHub often answers so fast that a check the user asked for would only flicker. */
+    private val minCheckingMillis: Long = 1_000,
 ) {
     private val _state = MutableStateFlow<UpdateState>(UpdateState.Idle)
     val state: StateFlow<UpdateState> = _state.asStateFlow()
@@ -56,10 +60,22 @@ class Updater(
         val last = store.data.first()[LAST_CHECK]?.let(Instant::ofEpochMilli)
         val now = time.now()
         if (last != null && last <= now && last.plus(CHECK_EVERY) > now) return@start
-        find(quiet = true)
+        _state.value = find(quiet = true)
     }
 
-    fun check() = start { find(quiet = false) }
+    /** Asked by the user, so it replaces a quiet check that may still be waiting for a slow connection. */
+    @Synchronized
+    fun check() {
+        if (_state.value.isBusy) return
+        job?.cancel()
+        _state.value = UpdateState.Checking
+        job = scope.launch {
+            val shown = launch { delay(minCheckingMillis) }
+            val result = find(quiet = false)
+            shown.join()
+            _state.value = result
+        }
+    }
 
     /** Hides the update until the next check is due. */
     fun later() {
@@ -107,23 +123,20 @@ class Updater(
         _state.value = UpdateState.Available(release, problem)
     }
 
-    private suspend fun find(quiet: Boolean) {
-        if (!quiet) _state.value = UpdateState.Checking
-        _state.value = try {
-            val latest = client.latest()
-            if (latest != null && isNewer(latest.version, installedVersion)) {
-                UpdateState.Available(latest)
-            } else {
-                rememberCheck()
-                folder.deleteRecursively()
-                UpdateState.UpToDate
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            val message = messageFor(e)
-            if (quiet) UpdateState.Idle else UpdateState.CheckFailed(message)
+    private suspend fun find(quiet: Boolean): UpdateState = try {
+        val latest = client.latest()
+        if (latest != null && isNewer(latest.version, installedVersion)) {
+            UpdateState.Available(latest)
+        } else {
+            rememberCheck()
+            folder.deleteRecursively()
+            UpdateState.UpToDate(time.now())
         }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        val message = messageFor(e)
+        if (quiet) UpdateState.Idle else UpdateState.CheckFailed(message)
     }
 
     private fun messageFor(e: Exception): String {

@@ -3,7 +3,7 @@
 The single source of truth for this app. If code and this file disagree, this file wins.
 To change a decision, edit this file first, then the code.
 
-Status: **`v1.0.1` released 2026-12-23 (rotation fix). All phases done. Still open: a check on a real phone and tablet, and the signing key backups.**
+Status: **`v1.0.2` released 2026-12-24 (visible update check). All phases done. Still open: a check on a real phone and tablet, and the signing key backups.**
 
 ## How to follow this plan
 
@@ -198,7 +198,7 @@ Notification permission is requested when the first bill is added, not at launch
 
 ### 4.15 In-app updates
 1. On opening, at most once every 12 hours, the app asks GitHub for the latest release.
-   Settings also has **Check for updates**.
+   Settings also has **Check for updates**. It shows a spinner for at least a second, then the result and time.
 2. If there is a newer version, a card shows the version and what changed, with **Update** and **Later**.
 3. **Update** downloads the APK inside the app with a progress bar. The user never visits GitHub.
 4. Before installing, the app checks the file's SHA-256, app ID, higher version and same signing key.

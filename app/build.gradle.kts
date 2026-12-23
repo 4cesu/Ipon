@@ -22,8 +22,8 @@ android {
         applicationId = "io.github.x4cesu.ipon"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.0.2"
         buildConfigField("String", "UPDATE_URL", "\"https://api.github.com/repos/4cesu/Ipon/releases/latest\"")
     }
 
