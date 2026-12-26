@@ -13,6 +13,7 @@ import io.github.x4cesu.ipon.R
 import io.github.x4cesu.ipon.container
 import io.github.x4cesu.ipon.data.Bill
 import io.github.x4cesu.ipon.data.FakeTime
+import io.github.x4cesu.ipon.data.Utang
 import io.github.x4cesu.ipon.data.Wallet
 import io.github.x4cesu.ipon.domain.Repeat
 import io.github.x4cesu.ipon.lock.AppLock
@@ -158,6 +159,24 @@ class BillRemindersTest {
         container.settings.update { it.copy(appLock = true) }
         assertEquals("••••••", balance())
         assertEquals(View.VISIBLE, container.widget.views().apply(app, FrameLayout(app)).findViewById<View>(R.id.widget_add).visibility)
+    }
+
+    @Test
+    fun `utang reminds on its due date and stops when it is paid`() = runBlocking {
+        val wallet = container.ledger.read().wallets[0].id
+        container.ledger.utang.save("Ana", Utang(owedToMe = true, amount = 250_00, date = time.date, note = "Lunch", dueDate = due), wallet)
+        // The app uses the real clock for "last reminded", so it is set to the test's day here.
+        val data = container.ledger.read()
+        container.ledger.replaceAll(data.copy(utangs = data.utangs.map { it.copy(lastRemindedAt = time.now().toEpochMilli()) }))
+        reminders.refresh()
+        assertTrue(shown().isEmpty())
+        time.date = due
+        reminders.refresh()
+        assertEquals("Ana owes you", shown().single().title())
+        assertFalse(shown().single().publicVersion.title().orEmpty().contains("Ana"))
+        container.ledger.utang.pay(data.utangs.single().id, 250_00, wallet)
+        reminders.refresh()
+        assertTrue(shown().isEmpty())
     }
 }
 

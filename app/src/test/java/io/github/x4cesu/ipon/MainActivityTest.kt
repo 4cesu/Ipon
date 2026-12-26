@@ -113,6 +113,29 @@ class MainActivityTest {
     }
 
     @Test
+    fun `a bill is split, and a friend pays back`() {
+        start()
+        tap("More")
+        tap("Utang and bill split")
+        tap("Split a bill")
+        type("Total", "100")
+        type("Add a name", "Ana")
+        tap("Add")
+        tap("Save split")
+        waitForCash(4900_00)
+        tap("Ana")
+        waitFor("Owes you")
+        waitFor("They paid")
+        // Robolectric never gets idle while a pop-up with a text field is open, so the pop-up itself is checked on a device.
+        runBlocking {
+            val utang = ledger.utang.all.first().single()
+            ledger.utang.pay(utang.utang.id, utang.left, utang.start!!.walletId, LocalDate.now())
+        }
+        waitForCash(4950_00)
+        waitFor("Settled")
+    }
+
+    @Test
     fun `a bill is added and paid`() {
         // The permission question itself belongs to Android.
         shadowOf(rule.activity.application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)

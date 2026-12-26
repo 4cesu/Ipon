@@ -16,6 +16,11 @@ A private, offline finance tracker for Android phones and tablets. *Ipon* is Fil
 - Reminders before and on the due date
 - **Mark as paid** logs the expense for you
 
+**Keep utang clear**
+- See who owes you and who you owe, with part payments and due date reminders
+- Split a bill equally or by exact amounts. Only your share counts as spending
+- Send a polite reminder message through any app you choose
+
 **Easy to use**
 - Fast add with undo, search and filters, home screen widget
 - Light and dark mode

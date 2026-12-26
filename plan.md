@@ -52,6 +52,7 @@ is ever sent.
 | Receipt photos | Not included | Chosen |
 | Language | English | Proposed |
 | Oldest Android | Android 8.0 (API 26) | Proposed |
+| Utang and bill split | Version 1.1.0. Linked to wallets, not counted as spending or income | Chosen |
 | App ID | `io.github.x4cesu.ipon`. Cannot change after the first release | Proposed |
 
 ## 3. Money rules
@@ -74,6 +75,18 @@ These rules are the heart of the app. Every one needs a test.
 11. Wallets and categories with history are archived, not deleted. A wallet must be empty before archiving.
 12. **Monthly schedules on day 29, 30 or 31** use the last day of shorter months, then return to the
     original day. Example: 31 Jan → 28 Feb → 31 Mar.
+
+### Utang rules (version 1.1.0)
+
+13. **Lending and borrowing are not spending or income.** Lending lowers a wallet, borrowing raises it.
+    Being repaid raises a wallet, repaying lowers it. Rule 2's balance adds these four movements.
+14. What is left of an utang is always calculated: amount − payments. A payment cannot be more than what is left.
+15. **I paid a shared bill:** only my share is an expense. The rest is lent. Together they equal the bill.
+16. **Someone else paid for me:** no wallet changes yet. Paying them back is an expense in the chosen category.
+17. An old utang from before using Ipon can be added without changing a wallet. Later payments do change one.
+18. Splitting never loses a centavo. Leftover centavos go to the share of the person who paid.
+19. A forgiven utang is closed and marked. The wallet does not change again.
+20. Utang is shown apart from Total balance: "Owed to me" and "I owe". It is never added to it.
 
 ## 4. Features in version 1
 
@@ -218,6 +231,17 @@ restore, auto-backup, CSV export, updates, about, and **Delete all data** (asks 
 - **Tablet:** side bar instead. History and Bills show the list and details side by side. Home uses columns.
 - Works in portrait, landscape and split screen. Rotating never loses what is being typed.
 
+### 4.18 Utang and bill split (version 1.1.0)
+- **People:** name only, no contacts permission. Each person shows one net amount and full history.
+- **Utang:** who, direction, amount, wallet, date, optional due date and note. Partial payments with undo.
+- **Bill split:** total, who paid, who joined, equal shares or exact amounts. Shows the check before saving.
+- **Reminders:** on the due date, through the same system as bills.
+- **Polite message:** ready text such as "Hi Ana, paalala lang sa ₱250 for lunch. Salamat!" The user edits
+  it and picks the app to send it. Ipon never sends anything itself.
+- **Extras:** change a name, forgive what is left, "they paid for something for me", utang from before Ipon,
+  and one tap to undo a split or a payment.
+- Included in backup, app lock, search and CSV export. Backups from 1.0 still restore.
+
 ## 5. How it is built
 
 | Part | Choice |
@@ -269,8 +293,8 @@ CSV text starting with `=`, `+`, `-` or `@` is made safe so spreadsheets do not 
 
 ## 6. Not in version 1
 
-Receipt photos, bank connections, cloud sync, accounts, multiple currencies, shared wallets, debt
-tracking, merging backups, Play Store release, iOS, ads.
+Receipt photos, bank connections, cloud sync, accounts, multiple currencies, shared wallets,
+merging backups, Play Store release, iOS, ads.
 
 ## 7. Releases and signing
 
@@ -331,6 +355,11 @@ account would fit that audience. Re-check the rules before they reach the family
 - [x] **Phase 9: Polish and release.** Accessibility, large text, rotation, code and security review,
       developer account decision, signing key and backups, test on a real phone and tablet.
       *Done when:* the user approves and `v1.0.0` is on GitHub Releases.
+
+- [x] **Phase 10: Utang and bill split (1.1.0).** New tables `person`, `utang` and `utang_payment`, with a tested
+      migration. Mock-up first, in the existing Banknotes look.
+      *Done when:* rules 13 to 20 have passing tests, a 1.0 database and a 1.0 backup both open with the same
+      balances, and `v1.1.0` is on GitHub Releases and installs through the in-app updater.
 
 ## 9. Quality bar
 

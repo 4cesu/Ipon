@@ -21,6 +21,7 @@ import io.github.x4cesu.ipon.data.RepeatingRule
 import io.github.x4cesu.ipon.data.Settings
 import io.github.x4cesu.ipon.data.Totals
 import io.github.x4cesu.ipon.data.Undo
+import io.github.x4cesu.ipon.data.UtangDetails
 import io.github.x4cesu.ipon.data.WalletBalance
 import io.github.x4cesu.ipon.domain.MoneyFormat
 import java.time.LocalDate
@@ -48,7 +49,7 @@ import kotlinx.coroutines.withContext
 enum class Screen {
     HOME, HISTORY, BILLS, REPORTS, MORE,
     ENTRY_FORM, ENTRY, BILL_FORM, BILL, WALLETS, WALLET_FORM, GOALS, GOAL_FORM, BUDGETS, RULES, RULE_FORM, CATEGORIES,
-    BACKUP, RESTORE, AUTO_BACKUP;
+    BACKUP, RESTORE, AUTO_BACKUP, UTANG, PERSON, UTANG_FORM, SPLIT_FORM;
 
     val isTab get() = this <= MORE
 }
@@ -70,12 +71,16 @@ data class AppData(
     val rules: List<RepeatingRule> = emptyList(),
     val latest: List<EntryDetails> = emptyList(),
     val month: Totals = Totals(),
+    val utangs: List<UtangDetails> = emptyList(),
 ) {
     val money = MoneyFormat(settings.currency)
     val activeWallets = wallets.filter { !it.wallet.archived }
 
     /** For amounts on screens, which the user can hide. */
     fun show(amount: Long): String = if (settings.hideAmounts) "${money.symbol} ••••" else money.format(amount)
+
+    /** Unpaid utang in one direction. It is never part of the total balance. */
+    fun unpaid(owedToMe: Boolean) = utangs.filter { it.utang.owedToMe == owedToMe }.sumOf { it.left }
 
     fun wallet(id: Long?) = wallets.firstOrNull { it.wallet.id == id }
     fun categories(income: Boolean) = categories.filter { it.isIncome == income && !it.archived }
@@ -134,7 +139,7 @@ class AppViewModel(val container: AppContainer, private val saved: SavedStateHan
         }
         return combine(base, ledger.bills, ledger.rules, ledger.entries(EntryFilter(), LATEST), totals) { data, bills, rules, latest, sum ->
             data.copy(bills = bills, rules = rules, latest = latest, month = sum)
-        }
+        }.combine(ledger.utang.all) { data, utangs -> data.copy(utangs = utangs) }
     }
 
     // History

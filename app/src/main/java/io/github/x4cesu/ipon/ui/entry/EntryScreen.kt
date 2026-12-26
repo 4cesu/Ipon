@@ -160,7 +160,7 @@ private fun Head(title: String, selected: EntryType, onType: (EntryType) -> Unit
             RoundIcon(IponIcons.Close, "Close", onClick = LocalApp.current::back)
             Text(title, Modifier.weight(1f).padding(end = 48.dp).semantics { heading() }, style = type.titleMedium, textAlign = TextAlign.Center)
         }
-        Segments(EntryType.entries, selected, { it.label }, onSelect = onType)
+        Segments(EntryType.basic, selected, { it.label }, onSelect = onType)
     }
 }
 

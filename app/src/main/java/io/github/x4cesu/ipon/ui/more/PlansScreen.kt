@@ -223,7 +223,7 @@ fun RuleForm(id: Long) {
 
     SubPage(if (old == null) "Add repeating entry" else "Edit repeating entry", app::back) {
         Column(Modifier.padding(top = 16.dp), Arrangement.spacedBy(12.dp)) {
-            Segments(EntryType.entries, kind, { it.label }) { kind = it; categoryId = 0 }
+            Segments(EntryType.basic, kind, { it.label }) { kind = it; categoryId = 0 }
             AmountInput("Amount", amount, data.money) { amount = it }
             TextInput("Note, such as Salary", note, max = MAX_NOTE) { note = it }
         }

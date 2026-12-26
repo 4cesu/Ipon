@@ -26,6 +26,7 @@ import io.github.x4cesu.ipon.ui.components.BigAmount
 import io.github.x4cesu.ipon.ui.components.Hint
 import io.github.x4cesu.ipon.ui.components.IponIcons
 import io.github.x4cesu.ipon.ui.components.Line
+import io.github.x4cesu.ipon.ui.components.LinkRow
 import io.github.x4cesu.ipon.ui.components.LocalWide
 import io.github.x4cesu.ipon.ui.components.Meter
 import io.github.x4cesu.ipon.ui.components.NoteStack
@@ -36,6 +37,7 @@ import io.github.x4cesu.ipon.ui.components.edge
 import io.github.x4cesu.ipon.ui.components.type
 import io.github.x4cesu.ipon.ui.history.EntryRow
 import io.github.x4cesu.ipon.ui.more.UpdateCard
+import io.github.x4cesu.ipon.ui.utang.utangText
 
 /** Bills due within this many days are shown as "to pay". */
 const val SOON_DAYS = 7L
@@ -95,6 +97,9 @@ private fun Plans() {
             BillRow(bill) { app.open(Screen.BILL, bill.bill.id) }
         }
         if (bills.isEmpty()) Hint(if (data.bills.isEmpty()) "No bills yet. Add them under Bills to get reminders." else "Nothing due in the next 7 days.")
+    }
+    if (data.utangs.any { it.left > 0 }) {
+        Section("Utang") { LinkRow(utangText(data), "Not part of your total balance", IponIcons.People) { app.open(Screen.UTANG) } }
     }
     val close = data.budgets.filter { percentUsed(it.spent, it.budget.monthlyLimit) >= BUDGET_CLOSE }
     if (close.isNotEmpty()) Section("Budgets to watch") { close.forEach { BudgetMeter(it, data) } }

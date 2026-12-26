@@ -45,6 +45,7 @@ import io.github.x4cesu.ipon.ui.components.colors
 import io.github.x4cesu.ipon.ui.components.edge
 import io.github.x4cesu.ipon.ui.components.longDate
 import io.github.x4cesu.ipon.ui.components.rememberMovable
+import io.github.x4cesu.ipon.ui.utang.utangText
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
@@ -79,6 +80,8 @@ private fun YourMoney() {
     val data = LocalData.current
     Section("Your money") {
         LinkRow("Wallets", count(data.activeWallets.size, "wallet", "wallets")) { app.open(Screen.WALLETS) }
+        Line()
+        LinkRow("Utang and bill split", utangText(data)) { app.open(Screen.UTANG) }
         Line()
         LinkRow("Savings goals", if (data.goals.isEmpty()) "Save up for something" else count(data.goals.size, "goal", "goals")) { app.open(Screen.GOALS) }
         Line()

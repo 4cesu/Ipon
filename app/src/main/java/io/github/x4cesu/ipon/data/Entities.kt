@@ -20,7 +20,19 @@ import kotlinx.serialization.encoding.Encoder
 
 // The tables. Backup files store the same classes, so a renamed or removed field needs a new backup version.
 
-enum class EntryType(val label: String) { EXPENSE("Expense"), INCOME("Income"), TRANSFER("Transfer") }
+enum class EntryType(val label: String) {
+    EXPENSE("Expense"), INCOME("Income"), TRANSFER("Transfer"),
+
+    /** Lending, borrowing and paying back. They change a wallet, but are not spending or income. */
+    DEBT_OUT("Utang out"), DEBT_IN("Utang in");
+
+    val isDebt get() = this == DEBT_OUT || this == DEBT_IN
+
+    companion object {
+        /** What the user can type in directly. Utang has its own forms. */
+        val basic = listOf(EXPENSE, INCOME, TRANSFER)
+    }
+}
 
 @Serializable
 @Entity(tableName = "wallet")
@@ -173,7 +185,51 @@ data class Goal(
     @Serializable(DateSerializer::class) val targetDate: LocalDate? = null,
 )
 
-/** Every row of every table. */
+@Serializable
+@Entity(tableName = "person")
+data class Person(@PrimaryKey(autoGenerate = true) val id: Long = 0, val name: String)
+
+/** What is left is always calculated from the payments. */
+@Serializable
+@Entity(
+    tableName = "utang",
+    foreignKeys = [
+        ForeignKey(Person::class, ["id"], ["personId"], onDelete = CASCADE),
+        ForeignKey(Category::class, ["id"], ["categoryId"], onDelete = RESTRICT),
+        ForeignKey(Entry::class, ["id"], ["entryId"], onDelete = RESTRICT),
+    ],
+    indices = [Index("personId"), Index("categoryId"), Index("entryId", unique = true)],
+)
+data class Utang(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val personId: Long = 0,
+    /** False when the user owes the money. */
+    val owedToMe: Boolean,
+    val amount: Long,
+    @Serializable(DateSerializer::class) val date: LocalDate,
+    val note: String = "",
+    @Serializable(DateSerializer::class) val dueDate: LocalDate? = null,
+    /** Set when someone else paid for the user. Paying them back is then spending in this category. */
+    val categoryId: Long? = null,
+    /** The money that changed hands at the start. Null when no wallet changed then. */
+    val entryId: Long? = null,
+    /** Closed without being paid. */
+    val forgiven: Boolean = false,
+    val lastRemindedAt: Long = 0,
+)
+
+@Serializable
+@Entity(
+    tableName = "utang_payment",
+    foreignKeys = [
+        ForeignKey(Utang::class, ["id"], ["utangId"], onDelete = CASCADE),
+        ForeignKey(Entry::class, ["id"], ["entryId"], onDelete = CASCADE),
+    ],
+    indices = [Index("utangId"), Index("entryId", unique = true)],
+)
+data class UtangPayment(@PrimaryKey(autoGenerate = true) val id: Long = 0, val utangId: Long, val entryId: Long)
+
+/** Every row of every table. Tables added later have a default, so older backups still open. */
 @Serializable
 data class LedgerData(
     val wallets: List<Wallet>,
@@ -184,6 +240,9 @@ data class LedgerData(
     val payments: List<BillPayment>,
     val budgets: List<Budget>,
     val goals: List<Goal>,
+    val people: List<Person> = emptyList(),
+    val utangs: List<Utang> = emptyList(),
+    val utangPayments: List<UtangPayment> = emptyList(),
 )
 
 // Query results.
@@ -199,6 +258,11 @@ data class EntryDetails(
 ) {
     val title: String
         get() = entry.note.ifBlank { categoryName ?: "$walletName to $toWalletName" }
+}
+
+data class UtangDetails(val utang: Utang, val person: Person, val start: Entry?, val payments: List<Entry>) {
+    val paid = payments.sumOf { it.amount }
+    val left = if (utang.forgiven) 0 else utang.amount - paid
 }
 
 data class BillDetails(@Embedded val bill: Bill, val walletName: String, val categoryName: String, val lastPaid: LocalDate?)

@@ -129,7 +129,7 @@ class BackupTest {
 
     @Test
     fun `a backup from a newer app asks for an update`() = runBlocking {
-        val newer = backups.create(null).decodeToString().replaceFirst("\"version\":1", "\"version\":2").encodeToByteArray()
+        val newer = backups.create(null).decodeToString().replaceFirst("\"version\":2", "\"version\":3").encodeToByteArray()
         assertTrue(refuses { backups.open(newer, null) }.message.orEmpty().contains("Update Ipon"))
     }
 

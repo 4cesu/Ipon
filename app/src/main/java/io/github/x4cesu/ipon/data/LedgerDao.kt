@@ -56,7 +56,7 @@ interface LedgerDao {
     // Wallets. The balance is always calculated from the entries.
     @Query(
         """SELECT w.*, w.startingBalance
-            + COALESCE((SELECT SUM(CASE type WHEN 'INCOME' THEN amount ELSE -amount END) FROM entry WHERE walletId = w.id), 0)
+            + COALESCE((SELECT SUM(CASE WHEN type IN ('INCOME', 'DEBT_IN') THEN amount ELSE -amount END) FROM entry WHERE walletId = w.id), 0)
             + COALESCE((SELECT SUM(amount) FROM entry WHERE toWalletId = w.id), 0) AS balance
         FROM wallet w ORDER BY w.archived, w.isSavings, w.id""",
     )
@@ -94,7 +94,7 @@ interface LedgerDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertIfNew(entry: Entry): Long
     @Update suspend fun update(entry: Entry)
     @Query("DELETE FROM entry WHERE id = :id") suspend fun deleteEntry(id: Long)
-    @Query("SELECT COUNT(*) FROM entry") suspend fun entryCount(): Int
+    @Query("SELECT (SELECT COUNT(*) FROM entry) + (SELECT COUNT(*) FROM utang)") suspend fun entryCount(): Int
 
     // Reports.
     @Query(
@@ -142,6 +142,22 @@ interface LedgerDao {
     @Upsert suspend fun upsert(goal: Goal)
     @Query("DELETE FROM goal WHERE walletId = :walletId") suspend fun deleteGoal(walletId: Long)
 
+    // Utang.
+    @Query("SELECT * FROM person ORDER BY name COLLATE NOCASE") fun observePeople(): Flow<List<Person>>
+    @Query("SELECT * FROM utang ORDER BY date DESC, id DESC") fun observeUtangs(): Flow<List<Utang>>
+    @Query("SELECT * FROM utang_payment") fun observeUtangPayments(): Flow<List<UtangPayment>>
+    @Query("SELECT * FROM entry WHERE id IN (SELECT entryId FROM utang UNION SELECT entryId FROM utang_payment) ORDER BY date, id")
+    fun observeUtangEntries(): Flow<List<Entry>>
+    @Upsert suspend fun upsert(person: Person): Long
+    @Insert suspend fun insert(utang: Utang): Long
+    @Update suspend fun update(utang: Utang)
+    @Insert suspend fun insert(payment: UtangPayment): Long
+    @Query("SELECT * FROM utang_payment WHERE entryId = :entryId") suspend fun utangPaymentFor(entryId: Long): UtangPayment?
+    @Query("SELECT EXISTS(SELECT 1 FROM utang WHERE entryId = :entryId)") suspend fun startsUtang(entryId: Long): Boolean
+    @Query("UPDATE utang SET lastRemindedAt = :at WHERE id = :id") suspend fun markUtangReminded(id: Long, at: Long)
+    @Query("DELETE FROM utang WHERE id = :id") suspend fun deleteUtang(id: Long)
+    @Query("DELETE FROM person WHERE id NOT IN (SELECT personId FROM utang)") suspend fun deletePeopleWithoutUtang()
+
     /** Plans that would break if the wallet were archived. */
     @Query(
         """SELECT (SELECT COUNT(*) FROM bill WHERE active AND walletId = :id)
@@ -158,6 +174,9 @@ interface LedgerDao {
     @Query("SELECT * FROM bill_payment") suspend fun allPayments(): List<BillPayment>
     @Query("SELECT * FROM budget") suspend fun allBudgets(): List<Budget>
     @Query("SELECT * FROM goal") suspend fun allGoals(): List<Goal>
+    @Query("SELECT * FROM person") suspend fun allPeople(): List<Person>
+    @Query("SELECT * FROM utang") suspend fun allUtangs(): List<Utang>
+    @Query("SELECT * FROM utang_payment") suspend fun allUtangPayments(): List<UtangPayment>
     @Query("$DETAILS ORDER BY e.date, e.createdAt, e.id") suspend fun allDetails(): List<EntryDetails>
 
     @Insert suspend fun insertWallets(rows: List<Wallet>)
@@ -169,6 +188,13 @@ interface LedgerDao {
     @Insert suspend fun insertBudgets(rows: List<Budget>)
     @Insert suspend fun insertGoals(rows: List<Goal>)
 
+    @Insert suspend fun insertPeople(rows: List<Person>)
+    @Insert suspend fun insertUtangs(rows: List<Utang>)
+    @Insert suspend fun insertUtangPayments(rows: List<UtangPayment>)
+
+    @Query("DELETE FROM utang_payment") suspend fun clearUtangPayments()
+    @Query("DELETE FROM utang") suspend fun clearUtangs()
+    @Query("DELETE FROM person") suspend fun clearPeople()
     @Query("DELETE FROM bill_payment") suspend fun clearPayments()
     @Query("DELETE FROM bill") suspend fun clearBills()
     @Query("DELETE FROM entry") suspend fun clearEntries()

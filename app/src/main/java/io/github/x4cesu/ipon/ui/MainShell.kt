@@ -66,6 +66,10 @@ import io.github.x4cesu.ipon.ui.more.RulesPage
 import io.github.x4cesu.ipon.ui.more.WalletForm
 import io.github.x4cesu.ipon.ui.more.WalletsPage
 import io.github.x4cesu.ipon.ui.reports.ReportsScreen
+import io.github.x4cesu.ipon.ui.utang.PersonPage
+import io.github.x4cesu.ipon.ui.utang.SplitForm
+import io.github.x4cesu.ipon.ui.utang.UtangForm
+import io.github.x4cesu.ipon.ui.utang.UtangPage
 import kotlinx.coroutines.flow.collectLatest
 
 private class Tab(val screen: Screen, val title: String, val icon: ImageVector)
@@ -167,6 +171,10 @@ private fun PageContent(page: Page) = when (page.screen) {
     Screen.BACKUP -> BackupPage()
     Screen.RESTORE -> RestorePage()
     Screen.AUTO_BACKUP -> AutoBackupPage()
+    Screen.UTANG -> UtangPage()
+    Screen.PERSON -> PersonPage(page.id)
+    Screen.UTANG_FORM -> UtangForm(page.id)
+    Screen.SPLIT_FORM -> SplitForm()
 }
 
 /** Asks for the amount when a bill has none, or when a notification asked for the payment. */

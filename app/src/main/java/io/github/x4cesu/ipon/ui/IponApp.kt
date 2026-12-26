@@ -103,6 +103,7 @@ private fun FollowLinks(links: MutableStateFlow<Link?>) {
             null -> return@LaunchedEffect
             Link.Add -> app.open(Screen.ENTRY_FORM)
             Link.Bills -> app.open(Screen.BILLS)
+            Link.Utang -> app.open(Screen.UTANG)
             is Link.Pay -> {
                 app.open(Screen.BILLS)
                 val bill = app.ledger.bill(target.billId)

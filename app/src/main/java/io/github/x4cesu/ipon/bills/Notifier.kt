@@ -10,6 +10,7 @@ import io.github.x4cesu.ipon.R
 import io.github.x4cesu.ipon.data.Bill
 import io.github.x4cesu.ipon.data.BudgetWarning
 import io.github.x4cesu.ipon.data.Settings
+import io.github.x4cesu.ipon.data.UtangDetails
 import io.github.x4cesu.ipon.domain.BUDGET_FULL
 import io.github.x4cesu.ipon.domain.MoneyFormat
 import io.github.x4cesu.ipon.domain.dueText
@@ -17,6 +18,7 @@ import java.time.LocalDate
 
 private enum class Channel(val id: String, val title: String, val description: String) {
     BILLS("bills", "Bill reminders", "Tells you when a bill has to be paid"),
+    UTANG("utang", "Utang reminders", "Tells you when utang is due"),
     BUDGETS("budgets", "Budget warnings", "Tells you when a budget is almost or fully used"),
     BACKUP("backup", "Backup problems", "Tells you when the automatic backup did not work"),
 }
@@ -50,6 +52,18 @@ class Notifier(private val context: Context) {
         manager.notify(tag(bill), BILL_ID, notification)
     }
 
+    fun showUtang(details: UtangDetails, settings: Settings, today: LocalDate) {
+        val utang = details.utang
+        val due = utang.dueDate ?: return
+        val notification = builder(Channel.UTANG, "An utang is due")
+            .setContentTitle(if (utang.owedToMe) "${details.person.name} owes you" else "You owe ${details.person.name}")
+            .setContentText(listOf(MoneyFormat(settings.currency).format(details.left), dueText(due, today)).joinToString(", "))
+            .setCategory(Notification.CATEGORY_REMINDER)
+            .setContentIntent(MainActivity.utangIntent(context))
+            .build()
+        manager.notify(tag(details), UTANG_ID, notification)
+    }
+
     fun showPaid(bill: Bill, settings: Settings) {
         val amount = bill.amount?.let { MoneyFormat(settings.currency).format(it) }.orEmpty()
         val notification = builder(Channel.BILLS, "Bill paid")
@@ -62,10 +76,10 @@ class Notifier(private val context: Context) {
         manager.notify("paid:${bill.id}", BILL_ID, notification)
     }
 
-    /** Removes reminders for bills that were paid, moved, snoozed or deleted. */
-    fun keepOnly(bills: List<Bill>) {
-        val open = bills.map(::tag).toSet()
-        manager.activeNotifications.filter { it.tag?.startsWith(BILL_TAG) == true && it.tag !in open }.forEach { manager.cancel(it.tag, it.id) }
+    /** Removes reminders for bills and utang that were paid, moved, snoozed or deleted. */
+    fun keepOnly(bills: List<Bill>, utangs: List<UtangDetails> = emptyList()) {
+        val open = bills.map(::tag).toSet() + utangs.map(::tag)
+        manager.activeNotifications.filter { (it.id == UTANG_ID || it.tag?.startsWith(BILL_TAG) == true) && it.tag !in open }.forEach { manager.cancel(it.tag, it.id) }
     }
 
     fun showBudget(warning: BudgetWarning, money: MoneyFormat) {
@@ -112,11 +126,14 @@ class Notifier(private val context: Context) {
 
     private fun tag(bill: Bill) = "$BILL_TAG${bill.id}:${bill.nextDue}"
 
+    private fun tag(details: UtangDetails) = "utang:${details.utang.id}:${details.utang.dueDate}"
+
     private companion object {
         const val BILL_TAG = "bill:"
         const val BILL_ID = 1
         const val BUDGET_ID = 2
         const val BACKUP_ID = 3
+        const val UTANG_ID = 4
         const val PAID_VISIBLE_MILLIS = 10_000L
     }
 }

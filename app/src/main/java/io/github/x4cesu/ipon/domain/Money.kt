@@ -67,6 +67,13 @@ class MoneyFormat(val code: String) {
     }
 }
 
+/** The payer's part comes first and takes the centavos that cannot be shared evenly. */
+fun splitEqually(total: Long, people: Int): List<Long> {
+    require(people > 0)
+    val each = total / people
+    return listOf(total - each * (people - 1)) + List(people - 1) { each }
+}
+
 /** Common currencies first, then every other current one. */
 fun currencyCodes(): List<String> {
     val others = Currency.getAvailableCurrencies()

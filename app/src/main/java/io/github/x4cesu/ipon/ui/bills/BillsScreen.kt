@@ -221,6 +221,17 @@ private fun NotificationWarning() {
     }
 }
 
+/** Asks for permission to show reminders when needed, then runs [save] whatever the answer is. */
+@Composable
+fun askingToNotify(save: () -> Unit): () -> Unit {
+    val app = LocalApp.current
+    val askFirst = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { save() }
+    return {
+        val mustAsk = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !app.container.notifier.canShowBills()
+        if (mustAsk) askFirst.launch(Manifest.permission.POST_NOTIFICATIONS) else save()
+    }
+}
+
 @Composable
 fun BillForm(id: Long) {
     val app = LocalApp.current
@@ -243,7 +254,7 @@ fun BillForm(id: Long) {
         val bill = Bill(old?.id ?: 0, name, data.money.parse(amount).takeIf { !changes }, walletId, categoryId, repeat, start, due, reminders)
         app.change(onDone = app::back) { app.ledger.saveBill(bill, due) }
     }
-    val askFirst = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { save() }
+    val askThenSave = askingToNotify(save)
 
     SubPage(if (old == null) "Add bill" else "Edit bill", app::back) {
         Column(Modifier.padding(top = 16.dp), Arrangement.spacedBy(12.dp)) {
@@ -256,10 +267,7 @@ fun BillForm(id: Long) {
         PickRow("Paid from", data.activeWallets, data.wallet(walletId), { it.wallet.name }) { walletId = it.wallet.id }
         PickRow("Category", spending, data.categories.firstOrNull { it.id == categoryId }, { it.name }) { categoryId = it.id }
         ReminderPicker(reminders) { reminders = it }
-        MainButton("Save bill", Modifier.fillMaxWidth().padding(top = 28.dp), name.isNotBlank() && (changes || (data.money.parse(amount) ?: 0) > 0)) {
-            val mustAsk = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !app.container.notifier.canShowBills()
-            if (mustAsk) askFirst.launch(Manifest.permission.POST_NOTIFICATIONS) else save()
-        }
+        MainButton("Save bill", Modifier.fillMaxWidth().padding(top = 28.dp), name.isNotBlank() && (changes || (data.money.parse(amount) ?: 0) > 0)) { askThenSave() }
         if (old != null) DeleteBill(old)
     }
 }

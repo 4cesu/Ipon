@@ -6,6 +6,7 @@ import io.github.x4cesu.ipon.data.Bill
 import io.github.x4cesu.ipon.data.Ledger
 import io.github.x4cesu.ipon.data.SettingsRepository
 import io.github.x4cesu.ipon.data.TimeSource
+import io.github.x4cesu.ipon.data.Utang
 import io.github.x4cesu.ipon.domain.BillTiming
 import io.github.x4cesu.ipon.domain.isReminderDue
 import io.github.x4cesu.ipon.domain.nextReminder
@@ -13,7 +14,7 @@ import java.time.Instant
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** Shows bill reminders that are due and sets one alarm for the next one. */
+/** Shows bill and utang reminders that are due and sets one alarm for the next one. */
 class BillReminders(
     private val context: Context,
     private val ledger: Ledger,
@@ -29,13 +30,19 @@ class BillReminders(
         val now = time.now()
         val today = time.today()
         val bills = ledger.activeBills()
-        notifier.keepOnly(bills.filter { bill -> bill.snoozedUntil?.let { it <= today } ?: true })
+        val utangs = ledger.utang.withDueDate()
+        notifier.keepOnly(bills.filter { bill -> bill.snoozedUntil?.let { it <= today } ?: true }, utangs)
         val timings = bills.associateWith { it.timing(now) }
         timings.filterValues { it.isReminderDue(now, settings.reminderTime, time.zone()) }.keys.forEach { bill ->
             notifier.showBill(bill, settings, today)
             ledger.markReminded(bill.id)
         }
-        setAlarm(timings.values.mapNotNull { it.nextReminder(now, settings.reminderTime, time.zone()) }.minOrNull())
+        val utangTimings = utangs.associateWith { it.utang.timing(now) }
+        utangTimings.filterValues { it.isReminderDue(now, settings.reminderTime, time.zone()) }.keys.forEach {
+            notifier.showUtang(it, settings, today)
+            ledger.utang.markReminded(it.utang.id)
+        }
+        setAlarm((timings.values + utangTimings.values).mapNotNull { it.nextReminder(now, settings.reminderTime, time.zone()) }.minOrNull())
     }
 
     private fun setAlarm(at: Instant?) {
@@ -43,6 +50,10 @@ class BillReminders(
         val intent = BillReceiver.alarm(context)
         if (at == null) alarms.cancel(intent) else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), intent)
     }
+
+    /** On the due date, then for a few days like an unpaid bill. */
+    private fun Utang.timing(now: Instant) =
+        BillTiming(requireNotNull(dueDate), setOf(0), null, minOf(Instant.ofEpochMilli(lastRemindedAt), now))
 
     /** A last reminder in the future means the clock was set back. */
     private fun Bill.timing(now: Instant) =

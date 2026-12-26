@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 sealed interface Link {
     data object Add : Link
     data object Bills : Link
+    data object Utang : Link
     data class Pay(val billId: Long, val due: String) : Link
 }
 
@@ -63,6 +64,7 @@ class MainActivity : FragmentActivity() {
     private fun linkIn(intent: Intent): Link? = when (intent.action) {
         ADD -> Link.Add
         BILLS -> Link.Bills
+        UTANG -> Link.Utang
         PAY -> intent.data?.pathSegments?.takeIf { it.size == 2 }?.let { (id, due) -> id.toLongOrNull()?.let { Link.Pay(it, due) } }
         else -> null
     }
@@ -70,11 +72,13 @@ class MainActivity : FragmentActivity() {
     companion object {
         private const val ADD = "io.github.x4cesu.ipon.OPEN_ADD"
         private const val BILLS = "io.github.x4cesu.ipon.OPEN_BILLS"
+        private const val UTANG = "io.github.x4cesu.ipon.OPEN_UTANG"
         private const val PAY = "io.github.x4cesu.ipon.OPEN_PAY"
 
         fun openIntent(context: Context) = pending(context, Intent.ACTION_MAIN)
         fun addIntent(context: Context) = pending(context, ADD)
         fun billsIntent(context: Context) = pending(context, BILLS)
+        fun utangIntent(context: Context) = pending(context, UTANG)
         fun payIntent(context: Context, bill: Bill) = pending(context, PAY, BillReceiver.billUri(bill))
 
         private fun pending(context: Context, action: String, data: Uri? = null) = PendingIntent.getActivity(

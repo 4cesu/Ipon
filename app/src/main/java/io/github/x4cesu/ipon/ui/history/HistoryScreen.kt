@@ -163,19 +163,20 @@ fun EntryRow(details: EntryDetails, showDay: Boolean = false, selected: Boolean 
     val transfer = entry.type == EntryType.TRANSFER
     val place = when {
         transfer -> "${details.walletName} to ${details.toWalletName}"
+        entry.type.isDebt -> "${entry.type.label}, ${details.walletName}"
         entry.note.isBlank() -> details.walletName
         else -> "${details.categoryName}, ${details.walletName}"
     }
     val sign = when {
         data.settings.hideAmounts || transfer -> ""
-        entry.type == EntryType.INCOME -> "+"
+        entry.type == EntryType.INCOME || entry.type == EntryType.DEBT_IN -> "+"
         else -> "−"
     }
     ItemRow(
         if (transfer && entry.note.isBlank()) "Transfer" else details.title,
         if (showDay) "$place. ${dayText(entry.date, data.today)}" else place,
         if (selected) Modifier.background(colors.bar, RoundedCornerShape(8.dp)).padding(horizontal = 12.dp) else Modifier,
-        icon = if (transfer) IponIcons.Transfer else IponIcons.named(details.categoryIcon),
+        icon = if (transfer) IponIcons.Transfer else if (entry.type.isDebt) IponIcons.People else IponIcons.named(details.categoryIcon),
         onClick = onClick,
     ) { Text(sign + data.show(entry.amount), color = if (entry.type == EntryType.INCOME) colors.good else colors.ink, style = type.titleMedium) }
 }
@@ -201,10 +202,15 @@ private fun EntryFacts(details: EntryDetails, onDeleted: () -> Unit = {}) {
             FactRow("To", details.toWalletName.orEmpty())
         } else {
             FactRow("Wallet", details.walletName)
-            FactRow("Category", details.categoryName.orEmpty())
+            if (details.categoryName != null) FactRow("Category", details.categoryName)
         }
         FactRow("Date", longDate(entry.date))
         if (entry.ruleId != null) FactRow("Added by", "Repeating entry")
+    }
+    val utang = data.utangs.firstOrNull { it.start?.id == entry.id || it.payments.any { paid -> paid.id == entry.id } }
+    if (utang != null) {
+        MainButton("Open utang", Modifier.padding(top = 16.dp)) { app.open(Screen.PERSON, utang.person.id) }
+        return
     }
     Row(Modifier.padding(top = 16.dp), Arrangement.spacedBy(10.dp)) {
         MainButton("Edit") { app.open(Screen.ENTRY_FORM, entry.id) }

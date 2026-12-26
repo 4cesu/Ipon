@@ -26,6 +26,8 @@ object IponIcons {
     val Check = icon("M5 13l4 4L19 7")
     val Lock = icon("M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4")
     val Transfer = icon("M4 8h15l-4-4M20 16H5l4 4")
+    val People = icon("M9 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6M3 20c0-8 12-8 12 0M16 6a3 3 0 0 1 0 5M17 14c3 1 4 3 4 6")
+    val Edit = icon("M4 20l1-5L16 4l4 4L9 19z")
     private val Tag = icon("M3 4h9l9 9-8 8-10-9zM7.500 8.500h.01")
 
     /** The icons a user can pick, by the name that is saved with a wallet or category. */

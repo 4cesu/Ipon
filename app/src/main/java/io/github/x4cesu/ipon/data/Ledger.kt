@@ -34,6 +34,8 @@ data class BudgetWarning(val categoryId: Long, val categoryName: String, val lev
 class Ledger(private val database: IponDatabase, private val time: TimeSource) {
     private val dao = database.ledgerDao()
 
+    val utang = UtangBook(this, dao, time)
+
     /** Runs after every change, to update reminders and the widget. */
     var onChanged: suspend () -> Unit = {}
 
@@ -63,6 +65,7 @@ class Ledger(private val database: IponDatabase, private val time: TimeSource) {
         val undo = transaction {
             // After travelling west, an entry from today can be dated tomorrow. It must stay editable.
             check(entry, dateIsNew = entry.id == 0L || dao.entry(entry.id)?.date != entry.date)
+            if (entry.type.isDebt || dao.startsUtang(entry.id) || dao.utangPaymentFor(entry.id) != null) throw LedgerException(IN_UTANG)
             if (entry.id == 0L) {
                 val id = dao.insert(entry.copy(createdAt = time.now().toEpochMilli()))
                 Undo("${entry.type.label} saved") { delete(id) }
@@ -76,17 +79,21 @@ class Ledger(private val database: IponDatabase, private val time: TimeSource) {
         return undo
     }
 
-    /** Also makes the bill unpaid again when the entry was a bill payment. */
+    /** Also makes the bill or utang unpaid again when the entry was a payment. */
     suspend fun delete(id: Long): Undo? {
         val undo = transaction {
             val entry = dao.entry(id) ?: return@transaction null
+            if (dao.startsUtang(id)) throw LedgerException(IN_UTANG)
+            val utangPayment = dao.utangPaymentFor(id)
             val payment = dao.paymentFor(id)
             val bill = payment?.let { dao.bill(it.billId) }
             dao.deleteEntry(id)
             if (bill != null) dao.upsert(bill.copy(nextDue = minOf(bill.nextDue, payment.dueDate), active = true))
             Undo("${entry.type.label} deleted") {
                 change {
+                    if (utangPayment != null) utang.checkRoom(utangPayment.utangId, entry.amount)
                     dao.insert(entry)
+                    utangPayment?.let { dao.insert(it) }
                     val current = bill?.let { dao.bill(it.id) }
                     if (current != null && !dao.isPaid(current.id, payment.dueDate)) {
                         dao.insert(payment)
@@ -99,7 +106,7 @@ class Ledger(private val database: IponDatabase, private val time: TimeSource) {
         return undo
     }
 
-    private suspend fun check(entry: Entry, dateIsNew: Boolean = true) {
+    internal suspend fun check(entry: Entry, dateIsNew: Boolean = true) {
         checkMove(entry.type, entry.amount, entry.walletId, entry.toWalletId, entry.categoryId)
         if (dateIsNew && entry.date > time.today()) throw LedgerException("Pick today or an earlier date. Use Bills for something you still have to pay.")
     }
@@ -107,7 +114,9 @@ class Ledger(private val database: IponDatabase, private val time: TimeSource) {
     private suspend fun checkMove(type: EntryType, amount: Long, walletId: Long, toWalletId: Long?, categoryId: Long?) {
         if (amount <= 0) throw LedgerException("Type an amount above zero.")
         dao.wallet(walletId) ?: throw LedgerException("Pick a wallet.")
-        if (type == EntryType.TRANSFER) {
+        if (type.isDebt) {
+            if (toWalletId != null || categoryId != null) throw LedgerException("Utang has no category.")
+        } else if (type == EntryType.TRANSFER) {
             if (toWalletId == null || toWalletId == walletId) throw LedgerException("Pick two different wallets.")
         } else {
             val category = categoryId?.let { dao.category(it) } ?: throw LedgerException("Pick a category.")
@@ -321,6 +330,7 @@ class Ledger(private val database: IponDatabase, private val time: TimeSource) {
         LedgerData(
             dao.allWallets(), dao.allCategories(), dao.allRules(), dao.allEntries(),
             dao.allBills(), dao.allPayments(), dao.allBudgets(), dao.allGoals(),
+            dao.allPeople(), dao.allUtangs(), dao.allUtangPayments(),
         )
     }
 
@@ -335,6 +345,9 @@ class Ledger(private val database: IponDatabase, private val time: TimeSource) {
         dao.insertPayments(data.payments)
         dao.insertBudgets(data.budgets)
         dao.insertGoals(data.goals)
+        dao.insertPeople(data.people)
+        dao.insertUtangs(data.utangs)
+        dao.insertUtangPayments(data.utangPayments)
         alsoDo()
     }
 
@@ -343,6 +356,9 @@ class Ledger(private val database: IponDatabase, private val time: TimeSource) {
     suspend fun allDetails(): List<EntryDetails> = dao.allDetails()
 
     private suspend fun clear() = with(dao) {
+        clearUtangPayments()
+        clearUtangs()
+        clearPeople()
         clearPayments()
         clearBills()
         clearEntries()
@@ -353,7 +369,7 @@ class Ledger(private val database: IponDatabase, private val time: TimeSource) {
         clearWallets()
     }
 
-    private suspend fun <T> change(block: suspend () -> T): T {
+    internal suspend fun <T> change(block: suspend () -> T): T {
         val result = transaction(block)
         onChanged()
         return result
@@ -366,6 +382,8 @@ class Ledger(private val database: IponDatabase, private val time: TimeSource) {
         .filter { it.wallet.archived && (it.balance != 0L || dao.plansUsingWallet(it.wallet.id) > 0) }
         .forEach { dao.upsert(it.wallet.copy(archived = false)) }
 }
+
+private const val IN_UTANG = "This belongs to an utang. Open the utang to change or delete it."
 
 private val STARTER_CATEGORIES = listOf(
     "Food" to "food", "Transport" to "transport", "Bills" to "bill", "Groceries" to "groceries", "Shopping" to "shopping",
