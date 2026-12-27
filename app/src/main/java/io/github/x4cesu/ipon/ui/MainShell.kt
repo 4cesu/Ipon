@@ -48,7 +48,6 @@ import io.github.x4cesu.ipon.ui.bills.PayDialog
 import io.github.x4cesu.ipon.ui.components.IponIcons
 import io.github.x4cesu.ipon.ui.components.LocalWide
 import io.github.x4cesu.ipon.ui.components.colors
-import io.github.x4cesu.ipon.ui.components.rememberMovable
 import io.github.x4cesu.ipon.ui.entry.EntryScreen
 import io.github.x4cesu.ipon.ui.history.EntryDetailPage
 import io.github.x4cesu.ipon.ui.history.HistoryScreen
@@ -98,29 +97,23 @@ fun MainShell() {
             }
         }
     }
-    val content = rememberMovable { saved.SaveableStateProvider(key) { PageContent(page) } }
-    if (!page.screen.isTab) {
-        // At the top, because forms have their Save button at the bottom.
-        MessageHost(atTop = true) { Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(TOP_AND_SIDES))) { content() } }
-    } else if (LocalWide.current) {
-        Row(Modifier.fillMaxSize()) {
-            SideBar(page.screen, app::open)
-            MessageHost(Modifier.weight(1f), aboveAddButton = page.screen.hasAdd) {
-                Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.End))) {
-                    content()
-                    if (page.screen.hasAdd) AddButton(Modifier.align(Alignment.BottomEnd).padding(28.dp)) { app.open(Screen.ENTRY_FORM) }
+    // The page keeps its place, and only the bars around it change. Moving it to another layout can break the screen.
+    val wide = LocalWide.current
+    val isTab = page.screen.isTab
+    val hasAdd = page.screen.hasAdd
+    Row(Modifier.fillMaxSize()) {
+        if (isTab && wide) SideBar(page.screen, app::open)
+        Column(Modifier.weight(1f)) {
+            // Forms have their Save button at the bottom, so their messages come at the top.
+            MessageHost(Modifier.weight(1f), atTop = !isTab, aboveAddButton = hasAdd) {
+                val sides = if (isTab && wide) WindowInsetsSides.Vertical + WindowInsetsSides.End else TOP_AND_SIDES
+                Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(sides))) {
+                    saved.SaveableStateProvider(key) { PageContent(page) }
+                    val place = if (wide) Modifier.align(Alignment.BottomEnd).padding(28.dp) else Modifier.align(Alignment.BottomCenter).padding(20.dp)
+                    if (hasAdd) AddButton(place) { app.open(Screen.ENTRY_FORM) }
                 }
             }
-        }
-    } else {
-        Column(Modifier.fillMaxSize()) {
-            MessageHost(Modifier.weight(1f), aboveAddButton = page.screen.hasAdd) {
-                Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(TOP_AND_SIDES))) {
-                    content()
-                    if (page.screen.hasAdd) AddButton(Modifier.align(Alignment.BottomCenter).padding(20.dp)) { app.open(Screen.ENTRY_FORM) }
-                }
-            }
-            BottomBar(page.screen, app::open)
+            if (isTab && !wide) BottomBar(page.screen, app::open)
         }
     }
 }

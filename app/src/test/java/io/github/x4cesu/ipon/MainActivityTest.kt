@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.test.platform.app.InstrumentationRegistry
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -202,6 +203,18 @@ class MainActivityTest {
         waitFor("Export to spreadsheet?")
         turnUpright()
         waitFor("Export to spreadsheet?")
+    }
+
+    @Test
+    fun `a notification does not throw away what is being typed`() {
+        start()
+        tapIcon("Add entry")
+        waitFor("From Cash")
+        tap("7")
+        val link = shadowOf(MainActivity.billsIntent(rule.activity)).savedIntent
+        rule.runOnUiThread { InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(rule.activity, link) }
+        waitFor("Save or leave this page first.")
+        waitFor("From Cash")
     }
 
     @Test

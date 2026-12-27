@@ -56,10 +56,11 @@ class BillReceiver : BroadcastReceiver() {
 
     companion object {
         private const val ALARM = "io.github.x4cesu.ipon.ALARM"
+        private const val ALARM_AWAKE = "io.github.x4cesu.ipon.ALARM_AWAKE"
         private const val PAY = "io.github.x4cesu.ipon.PAY"
         private const val SNOOZE = "io.github.x4cesu.ipon.SNOOZE"
 
-        fun alarm(context: Context) = pending(context, ALARM, null)
+        fun alarm(context: Context, awake: Boolean) = pending(context, if (awake) ALARM_AWAKE else ALARM, null)
         fun pay(context: Context, bill: Bill) = pending(context, PAY, billUri(bill))
         fun snooze(context: Context, bill: Bill) = pending(context, SNOOZE, billUri(bill))
 

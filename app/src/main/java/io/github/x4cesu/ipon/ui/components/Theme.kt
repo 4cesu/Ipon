@@ -94,7 +94,7 @@ fun IponTheme(dark: Boolean, content: @Composable () -> Unit) {
     val scheme = base.copy(
         primary = c.main, onPrimary = c.onMain, primaryContainer = c.main, onPrimaryContainer = c.onMain,
         secondary = c.main, onSecondary = c.onMain, secondaryContainer = c.line, onSecondaryContainer = c.ink,
-        tertiary = c.main, onTertiary = c.onMain,
+        tertiary = c.main, onTertiary = c.onMain, tertiaryContainer = c.main, onTertiaryContainer = c.onMain,
         background = c.background, onBackground = c.ink, surface = c.bar, onSurface = c.ink,
         surfaceVariant = c.line, onSurfaceVariant = c.soft, surfaceTint = c.bar,
         surfaceContainerLowest = c.bar, surfaceContainerLow = c.bar, surfaceContainer = c.bar,

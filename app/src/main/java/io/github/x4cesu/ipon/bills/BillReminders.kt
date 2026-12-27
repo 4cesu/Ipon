@@ -10,9 +10,13 @@ import io.github.x4cesu.ipon.data.Utang
 import io.github.x4cesu.ipon.domain.BillTiming
 import io.github.x4cesu.ipon.domain.isReminderDue
 import io.github.x4cesu.ipon.domain.nextReminder
+import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+
+/** The shortest one Android allows without a special permission. */
+private val WINDOW: Duration = Duration.ofMinutes(10)
 
 /** Shows bill and utang reminders that are due and sets one alarm for the next one. */
 class BillReminders(
@@ -45,10 +49,17 @@ class BillReminders(
         setAlarm((timings.values + utangTimings.values).mapNotNull { it.nextReminder(now, settings.reminderTime, time.zone()) }.minOrNull())
     }
 
+    /** Two alarms for one moment, because neither is good at both. Whichever comes first does the work, and the other finds nothing to do. */
     private fun setAlarm(at: Instant?) {
         val alarms = context.getSystemService(AlarmManager::class.java)
-        val intent = BillReceiver.alarm(context)
-        if (at == null) alarms.cancel(intent) else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), intent)
+        val asleep = BillReceiver.alarm(context, awake = false)
+        val awake = BillReceiver.alarm(context, awake = true)
+        alarms.cancel(asleep)
+        alarms.cancel(awake)
+        if (at == null) return
+        // Also works while the phone sleeps, but Android may take up to an hour.
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), asleep)
+        alarms.setWindow(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), WINDOW.toMillis(), awake)
     }
 
     /** On the due date, then for a few days like an unpaid bill. */

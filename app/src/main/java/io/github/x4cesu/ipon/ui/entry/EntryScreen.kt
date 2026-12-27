@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -61,7 +62,6 @@ import io.github.x4cesu.ipon.ui.components.TextInput
 import io.github.x4cesu.ipon.ui.components.colors
 import io.github.x4cesu.ipon.ui.components.dayText
 import io.github.x4cesu.ipon.ui.components.noteColor
-import io.github.x4cesu.ipon.ui.components.rememberMovable
 import io.github.x4cesu.ipon.ui.components.type
 import java.time.LocalDate
 
@@ -120,25 +120,24 @@ private fun EntryForm(start: Draft, old: Entry?) {
             type.displayMedium.copy(textAlign = TextAlign.Center),
         )
     }
-    val form = rememberMovable { EntryFields(draft, old, amount) { draft = it } }
 
     BoxWithConstraints(Modifier.fillMaxSize().imePadding().navigationBarsPadding()) {
-        if (LocalWide.current) {
-            // A phone on its side is wide but not tall, so both sides can scroll.
-            val low = maxHeight < 560.dp
-            Row(Modifier.fillMaxSize().padding(horizontal = 40.dp, vertical = if (low) 8.dp else 28.dp), Arrangement.spacedBy(48.dp)) {
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), Arrangement.spacedBy(16.dp)) { head(); form() }
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), Arrangement.spacedBy(if (low) 6.dp else 16.dp)) { total(); pad(); button() }
-            }
-        } else {
-            Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 12.dp), Arrangement.spacedBy(10.dp)) {
+        val wide = LocalWide.current
+        // A phone on its side is wide but not tall, so both sides can scroll.
+        val low = maxHeight < 560.dp
+        val sides = if (wide) PaddingValues(horizontal = 40.dp, vertical = if (low) 8.dp else 28.dp) else PaddingValues(horizontal = 20.dp, vertical = 12.dp)
+        val scroll = rememberScrollState()
+        // The fields keep their place when the device turns, and with it open pop-ups.
+        Row(Modifier.fillMaxSize().padding(sides), Arrangement.spacedBy(48.dp)) {
+            Column(Modifier.weight(1f).then(if (wide) Modifier.verticalScroll(scroll) else Modifier), Arrangement.spacedBy(if (wide) 16.dp else 10.dp)) {
                 head()
-                total()
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), Arrangement.spacedBy(12.dp)) { form() }
+                if (!wide) total()
+                Column(if (wide) Modifier else Modifier.weight(1f).verticalScroll(scroll), Arrangement.spacedBy(12.dp)) { EntryFields(draft, old, amount) { draft = it } }
                 // The device keyboard needs the room while a note is typed.
-                if (!WindowInsets.isImeVisible) pad()
-                button()
+                if (!wide && !WindowInsets.isImeVisible) pad()
+                if (!wide) button()
             }
+            if (wide) Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), Arrangement.spacedBy(if (low) 6.dp else 16.dp)) { total(); pad(); button() }
         }
     }
 }

@@ -36,15 +36,14 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -56,11 +55,19 @@ import androidx.compose.ui.unit.sp
 /** True from 700 dp, where tablets get a side bar and two columns. */
 val LocalWide = staticCompositionLocalOf { false }
 
-/** Content that keeps open pop-ups and typed text when turning the device moves it to the other layout. */
+/** Side by side on wide screens, otherwise below each other. Both keep their open pop-ups and typed text when the device turns. */
 @Composable
-fun rememberMovable(content: @Composable () -> Unit): @Composable () -> Unit {
-    val latest by rememberUpdatedState(content)
-    return remember { movableContentOf { latest() } }
+fun TwoColumns(first: @Composable ColumnScope.() -> Unit, second: @Composable ColumnScope.() -> Unit) {
+    val wide = LocalWide.current
+    Layout({ Column(content = first); Column(content = second) }) { parts, space ->
+        val gap = 36.dp.roundToPx()
+        val width = if (wide) (space.maxWidth - gap) / 2 else space.maxWidth
+        val (one, two) = parts.map { it.measure(space.copy(minWidth = width, maxWidth = width, minHeight = 0)) }
+        layout(space.maxWidth, if (wide) maxOf(one.height, two.height) else one.height + two.height) {
+            one.placeRelative(0, 0)
+            if (wide) two.placeRelative(width + gap, 0) else two.placeRelative(0, one.height)
+        }
+    }
 }
 
 /** The room at the edge of every screen. */

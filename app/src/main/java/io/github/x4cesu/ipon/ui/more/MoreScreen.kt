@@ -41,10 +41,10 @@ import io.github.x4cesu.ipon.ui.components.ScreenTitle
 import io.github.x4cesu.ipon.ui.components.Section
 import io.github.x4cesu.ipon.ui.components.Segments
 import io.github.x4cesu.ipon.ui.components.SwitchRow
+import io.github.x4cesu.ipon.ui.components.TwoColumns
 import io.github.x4cesu.ipon.ui.components.colors
 import io.github.x4cesu.ipon.ui.components.edge
 import io.github.x4cesu.ipon.ui.components.longDate
-import io.github.x4cesu.ipon.ui.components.rememberMovable
 import io.github.x4cesu.ipon.ui.utang.utangText
 import java.time.Instant
 import java.time.LocalTime
@@ -58,17 +58,7 @@ fun clockText(time: LocalTime): String = DateTimeFormatter.ofLocalizedTime(Forma
 fun MoreScreen() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = edge).padding(top = 24.dp, bottom = 40.dp)) {
         ScreenTitle("More")
-        val money = rememberMovable { YourMoney(); Look() }
-        val rest = rememberMovable { Privacy(); YourData(); About() }
-        if (LocalWide.current) {
-            Row(horizontalArrangement = Arrangement.spacedBy(52.dp)) {
-                Column(Modifier.weight(1.05f)) { money() }
-                Column(Modifier.weight(1f)) { rest() }
-            }
-        } else {
-            money()
-            rest()
-        }
+        TwoColumns({ YourMoney(); Look() }, { Privacy(); YourData(); About() })
     }
 }
 

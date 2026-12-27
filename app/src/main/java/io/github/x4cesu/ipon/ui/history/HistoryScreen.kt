@@ -65,7 +65,6 @@ import io.github.x4cesu.ipon.ui.components.colors
 import io.github.x4cesu.ipon.ui.components.dayText
 import io.github.x4cesu.ipon.ui.components.edge
 import io.github.x4cesu.ipon.ui.components.longDate
-import io.github.x4cesu.ipon.ui.components.rememberMovable
 import io.github.x4cesu.ipon.ui.components.type
 import java.time.LocalDate
 
@@ -79,14 +78,10 @@ fun HistoryScreen() {
     var picked by rememberSaveable { mutableLongStateOf(0) }
     val wide = LocalWide.current
     val shown = if (wide) entries?.firstOrNull { it.entry.id == picked } ?: entries?.firstOrNull() else null
-    val list = rememberMovable { EntryList(entries, shown?.entry?.id ?: 0) { if (wide) picked = it else app.open(Screen.ENTRY, it) } }
-    if (!wide) {
-        Box(Modifier.padding(horizontal = edge)) { list() }
-        return
-    }
+    // The list keeps its place when the device turns, and with it open pop-ups.
     Row(Modifier.fillMaxSize().padding(horizontal = edge), Arrangement.spacedBy(52.dp)) {
-        Box(Modifier.weight(1.05f)) { list() }
-        Box(Modifier.weight(1f).padding(top = 28.dp)) { if (shown != null) DetailPane { EntryFacts(shown) } }
+        Box(Modifier.weight(1.05f)) { EntryList(entries, shown?.entry?.id ?: 0) { if (wide) picked = it else app.open(Screen.ENTRY, it) } }
+        if (wide) Box(Modifier.weight(1f).padding(top = 28.dp)) { if (shown != null) DetailPane { EntryFacts(shown) } }
     }
 }
 

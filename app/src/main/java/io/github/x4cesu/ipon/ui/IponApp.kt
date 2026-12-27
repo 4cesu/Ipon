@@ -99,7 +99,14 @@ private fun FollowLinks(links: MutableStateFlow<Link?>) {
     val app = LocalApp.current
     val link by links.collectAsStateWithLifecycle()
     LaunchedEffect(link) {
-        when (val target = link) {
+        val target = link
+        // Bills closes the pages on top, and with them what was typed.
+        if ((target == Link.Bills || target is Link.Pay) && decodePage(app.pages.value.last()).screen.isForm) {
+            app.say("Save or leave this page first.")
+            links.value = null
+            return@LaunchedEffect
+        }
+        when (target) {
             null -> return@LaunchedEffect
             Link.Add -> app.open(Screen.ENTRY_FORM)
             Link.Bills -> app.open(Screen.BILLS)

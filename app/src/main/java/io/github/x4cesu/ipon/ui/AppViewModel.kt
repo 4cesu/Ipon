@@ -52,6 +52,8 @@ enum class Screen {
     BACKUP, RESTORE, AUTO_BACKUP, UTANG, PERSON, UTANG_FORM, SPLIT_FORM;
 
     val isTab get() = this <= MORE
+    /** Pages where something may be half typed. */
+    val isForm get() = name.endsWith("_FORM") || this in BACKUP..AUTO_BACKUP
 }
 
 /** [id] is the thing to show or edit. Zero means a new one. */
